@@ -22,7 +22,7 @@ KHỞI ĐẦU Ở THIÊN ĐỊA GIỚI -> phần này sẽ làm tutorial sơ b�
 
 
 
-SẼ CÓ 3 MAP, TUYỆT TÌNH CỐC, LƯU QUỲNH VŨ, CỬU THIÊN CÁC (các map farm 30p reset 1 lần tính theo thời gian thực ngoài đời), mỗi chỗ sẽ có 1 cổng hồi máu
+SẼ CÓ 3 MAP, TUYỆT TÌNH CỐC, LƯU QUỲNH VŨ, CỬU THIÊN CÁC (các map farm 30p reset 1 lần tính theo thời gian thực ngoài đời), mỗi chỗ sẽ có 1 cổng hồi máu -> ĐÁNH NHAU THEO TURNBASE, CÓ CÁC SKILL(PHÁT TRIỂN TRONG LÚC LÀM), LÚC TỚI GẦN CÁC VẬT PHẨM HOẶC ENEMY THÌ HIỆN "E để tương tác".
 
 MAP 1 CỬU THIÊN CÁC(CHỢ)
 
