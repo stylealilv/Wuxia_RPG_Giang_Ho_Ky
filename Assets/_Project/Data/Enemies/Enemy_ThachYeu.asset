@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0001b63e4b16e994db8f30c43d9b18bd, type: 3}
   m_Name: Enemy_ThachYeu
   m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Character.EnemyDataSO
-  characterName: "Huy\u1EBFt Lang"
+  characterName: "Th\u1EA1ch Y\xEAu"
   portrait: {fileID: 0}
   maxHP: 65
   maxMP: 0
