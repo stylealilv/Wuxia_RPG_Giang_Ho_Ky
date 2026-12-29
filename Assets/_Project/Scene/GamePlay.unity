@@ -128,6 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 31118487}
+  - component: {fileID: 31118488}
   m_Layer: 5
   m_Name: PlayerHPBar
   m_TagString: Untagged
@@ -159,6 +160,25 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &31118488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 31118486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7b2a48e680932e4f8703755adb24618, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Common.StatBarUI
+  mainFill: {fileID: 632494967}
+  delayedFill: {fileID: 1783188875}
+  valueText: {fileID: 2101439693}
+  decreaseDelay: 0.15
+  decreaseDuration: 0.35
+  increaseDuration: 0.25
+  debugAnimation: 0
 --- !u!1 &31465409
 GameObject:
   m_ObjectHideFlags: 0
@@ -1392,6 +1412,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 600869911}
+  - component: {fileID: 600869912}
   m_Layer: 5
   m_Name: PlayerMPBar
   m_TagString: Untagged
@@ -1423,6 +1444,25 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &600869912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 600869910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7b2a48e680932e4f8703755adb24618, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Common.StatBarUI
+  mainFill: {fileID: 314664099}
+  delayedFill: {fileID: 1548549450}
+  valueText: {fileID: 953468203}
+  decreaseDelay: 0.08
+  decreaseDuration: 0.2
+  increaseDuration: 0.2
+  debugAnimation: 0
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1877,6 +1917,7 @@ GameObject:
   - component: {fileID: 715796218}
   - component: {fileID: 715796220}
   - component: {fileID: 715796219}
+  - component: {fileID: 715796221}
   m_Layer: 5
   m_Name: CombatPanel
   m_TagString: Untagged
@@ -1945,6 +1986,39 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 715796217}
   m_CullTransparentMesh: 1
+--- !u!114 &715796221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715796217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8355594146b41b4ea50d8f1f3208fb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatUIController
+  combatConfig: {fileID: 11400000, guid: ade3ec474e0021b41be102534dc4d71f, type: 2}
+  playerData: {fileID: 11400000, guid: efb36a7c2a5a301469712b7bf0819c30, type: 2}
+  enemyData: {fileID: 11400000, guid: bb678c6a0fe51364bab57f62582213e3, type: 2}
+  autoStartCombat: 1
+  canEscape: 1
+  playerInfoUI: {fileID: 1466091073}
+  enemyInfoUI: {fileID: 766212600}
+  playerSubtitle: "Ph\xE0m Nh\xE2n"
+  enemySubtitle: "Y\xEAu Th\xFA"
+  turnNumberText: {fileID: 701774857}
+  enemyIntentUI: {fileID: 957082994}
+  combatLogUI: {fileID: 1109071273}
+  actionButtons:
+  - {fileID: 2086368402}
+  - {fileID: 1249641707}
+  - {fileID: 2144191626}
+  - {fileID: 1995840441}
+  - {fileID: 868953148}
+  playerActionDelay: 0.8
+  enemyActionDelay: 0.8
+  combatEndDelay: 1
 --- !u!1 &744933897
 GameObject:
   m_ObjectHideFlags: 0
@@ -2029,6 +2103,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 766212599}
+  - component: {fileID: 766212600}
   m_Layer: 5
   m_Name: EnemyInfo
   m_TagString: Untagged
@@ -2058,6 +2133,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &766212600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 766212598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e5ce368616fb6b4b8c1b70ef27f89b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterInfoUI
+  characterNameText: {fileID: 214866382}
+  characterSubtitleText: {fileID: 1286479032}
+  healthBar: {fileID: 1830349652}
+  manaBar: {fileID: 0}
+  testCharacterData: {fileID: 11400000, guid: bb678c6a0fe51364bab57f62582213e3, type: 2}
+  testSubtitle: "Y\xEAu Th\xFA"
 --- !u!1 &802994599
 GameObject:
   m_ObjectHideFlags: 0
@@ -2141,6 +2234,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1769790061}
     m_Modifications:
+    - target: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+      propertyPath: buttonType
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2271,6 +2368,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
   m_PrefabInstance: {fileID: 868953142}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &868953148 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+  m_PrefabInstance: {fileID: 868953142}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
 --- !u!1 &918429756
 GameObject:
   m_ObjectHideFlags: 0
@@ -2587,6 +2695,7 @@ GameObject:
   - component: {fileID: 957082991}
   - component: {fileID: 957082993}
   - component: {fileID: 957082992}
+  - component: {fileID: 957082994}
   m_Layer: 5
   m_Name: EnemyIntentPanel
   m_TagString: Untagged
@@ -2656,6 +2765,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 957082990}
   m_CullTransparentMesh: 1
+--- !u!114 &957082994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957082990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675bf1ff540863743a7eb0cbadc26743, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.EnemyIntentUI
+  accentBar: {fileID: 1900647132}
+  intentIcon: {fileID: 1454779964}
+  intentNameText: {fileID: 951463230}
+  intentDescriptionText: {fileID: 2057617186}
+  intentDetailText: {fileID: 1923788378}
+  normalAttackIcon: {fileID: 0}
+  heavyAttackIcon: {fileID: 0}
+  guardIcon: {fileID: 0}
+  chargeIcon: {fileID: 0}
+  normalAttackColor: {r: 0.9137255, g: 0.63529414, b: 0.23137255, a: 1}
+  heavyAttackColor: {r: 0.89411765, g: 0.31764707, b: 0.27058825, a: 1}
+  guardColor: {r: 0.3882353, g: 0.6627451, b: 0.87058824, a: 1}
+  chargeColor: {r: 0.7411765, g: 0.5137255, b: 0.9607843, a: 1}
+  lethalColor: {r: 1, g: 0.27058825, b: 0.27058825, a: 1}
+  testPlayerData: {fileID: 11400000, guid: efb36a7c2a5a301469712b7bf0819c30, type: 2}
+  testWolfData: {fileID: 11400000, guid: bb678c6a0fe51364bab57f62582213e3, type: 2}
+  testStoneData: {fileID: 11400000, guid: f008fdf79faf8504db0d65e81db29a7c, type: 2}
+  testCombatConfig: {fileID: 11400000, guid: ade3ec474e0021b41be102534dc4d71f, type: 2}
 --- !u!1 &995084140
 GameObject:
   m_ObjectHideFlags: 0
@@ -3063,6 +3202,7 @@ GameObject:
   - component: {fileID: 1109071270}
   - component: {fileID: 1109071272}
   - component: {fileID: 1109071271}
+  - component: {fileID: 1109071273}
   m_Layer: 5
   m_Name: CombatLogPanel
   m_TagString: Untagged
@@ -3131,6 +3271,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1109071269}
   m_CullTransparentMesh: 1
+--- !u!114 &1109071273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1109071269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9689c6416f90a83489852ed386787bd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatLogUI
+  logTitleText: {fileID: 1547810860}
+  logContentText: {fileID: 1093446184}
+  normalTitleColor: {r: 0.7764706, g: 0.6509804, b: 0.41960785, a: 1}
+  warningTitleColor: {r: 1, g: 0.67058825, b: 0.33333334, a: 1}
+  victoryTitleColor: {r: 0.9411765, g: 0.8, b: 0.45882353, a: 1}
+  defeatTitleColor: {r: 1, g: 0.33333334, b: 0.33333334, a: 1}
+  playerColor: {r: 0.5137255, g: 0.78039217, b: 0.9607843, a: 1}
+  enemyColor: {r: 0.9137255, g: 0.63529414, b: 0.23137255, a: 1}
+  damageColor: {r: 1, g: 0.47058824, b: 0.42745098, a: 1}
+  recoveryColor: {r: 0.5137255, g: 0.8392157, b: 0.6039216, a: 1}
+  manaColor: {r: 0.4117647, g: 0.7490196, b: 1, a: 1}
+  manaCostColor: {r: 0.7647059, g: 0.627451, b: 1, a: 1}
 --- !u!1 &1110414949
 GameObject:
   m_ObjectHideFlags: 0
@@ -3317,6 +3481,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1769790061}
     m_Modifications:
+    - target: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+      propertyPath: buttonType
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -3443,6 +3611,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
   m_PrefabInstance: {fileID: 1249641701}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1249641707 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+  m_PrefabInstance: {fileID: 1249641701}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
 --- !u!1 &1274659900
 GameObject:
   m_ObjectHideFlags: 0
@@ -4022,6 +4201,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1466091072}
+  - component: {fileID: 1466091073}
   m_Layer: 5
   m_Name: PlayerInfo
   m_TagString: Untagged
@@ -4052,6 +4232,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1466091073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1466091071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e5ce368616fb6b4b8c1b70ef27f89b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterInfoUI
+  characterNameText: {fileID: 2097841866}
+  characterSubtitleText: {fileID: 2104280944}
+  healthBar: {fileID: 31118488}
+  manaBar: {fileID: 600869912}
+  testCharacterData: {fileID: 11400000, guid: efb36a7c2a5a301469712b7bf0819c30, type: 2}
+  testSubtitle: "Ph\xE0m Nh\xE2n"
 --- !u!1 &1547810858
 GameObject:
   m_ObjectHideFlags: 0
@@ -4603,6 +4801,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1830349651}
+  - component: {fileID: 1830349652}
   m_Layer: 5
   m_Name: EnemyHPBar
   m_TagString: Untagged
@@ -4634,6 +4833,25 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1830349652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1830349650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7b2a48e680932e4f8703755adb24618, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Common.StatBarUI
+  mainFill: {fileID: 36927715}
+  delayedFill: {fileID: 2109561170}
+  valueText: {fileID: 237729044}
+  decreaseDelay: 0.15
+  decreaseDuration: 0.35
+  increaseDuration: 0.25
+  debugAnimation: 0
 --- !u!1 &1863068914
 GameObject:
   m_ObjectHideFlags: 0
@@ -5004,6 +5222,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1769790061}
     m_Modifications:
+    - target: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+      propertyPath: buttonType
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -5146,6 +5368,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
   m_PrefabInstance: {fileID: 1995840435}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1995840441 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+  m_PrefabInstance: {fileID: 1995840435}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
 --- !u!1 &2057617184
 GameObject:
   m_ObjectHideFlags: 0
@@ -5288,6 +5521,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
   m_PrefabInstance: {fileID: 1480163478052526202}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2086368402 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+  m_PrefabInstance: {fileID: 1480163478052526202}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
 --- !u!1 &2097841864
 GameObject:
   m_ObjectHideFlags: 0
@@ -5954,6 +6198,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1769790061}
     m_Modifications:
+    - target: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+      propertyPath: buttonType
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -6084,6 +6332,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2739455034587898724, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
   m_PrefabInstance: {fileID: 2144191620}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2144191626 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1548334506204799081, guid: 40ddd3bff54c1e74e957d0ab1898c6a8, type: 3}
+  m_PrefabInstance: {fileID: 2144191620}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
 --- !u!1001 &1480163478052526202
 PrefabInstance:
   m_ObjectHideFlags: 0

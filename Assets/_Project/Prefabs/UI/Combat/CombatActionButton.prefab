@@ -362,6 +362,8 @@ GameObject:
   - component: {fileID: 2809676860772278991}
   - component: {fileID: 7755278074799568592}
   - component: {fileID: 1668798600886434380}
+  - component: {fileID: 2916586318240333651}
+  - component: {fileID: 1548334506204799081}
   m_Layer: 5
   m_Name: CombatActionButton
   m_TagString: Untagged
@@ -496,6 +498,37 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: Infinity
   m_MaxHeight: -1
+--- !u!225 &2916586318240333651
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6157777616385871856}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1548334506204799081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6157777616385871856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021295bd4f36a6948adc58246d84cc37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatActionButtonUI
+  buttonType: 0
+  actionButton: {fileID: 7755278074799568592}
+  canvasGroup: {fileID: 2916586318240333651}
+  actionDetailText: {fileID: 3609859599228781515}
+  disabledAlpha: 0.65
+  warningColor: {r: 1, g: 0.5686275, b: 0.49019608, a: 1}
+  testConfig: {fileID: 11400000, guid: ade3ec474e0021b41be102534dc4d71f, type: 2}
 --- !u!1 &7533453589637519961
 GameObject:
   m_ObjectHideFlags: 0
