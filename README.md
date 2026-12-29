@@ -1,8 +1,8 @@
 CƠ CHẾ GAME
 
-XUẤT PHÁT --> MAINMENU( 
+XUẤT PHÁT --> MAINMENU(
 
-RESUME -> TIẾP TỤC TIẾN TRÌNH ĐANG CHƠI HIỆN TẠI 
+RESUME -> TIẾP TỤC TIẾN TRÌNH ĐANG CHƠI HIỆN TẠI
 
 START -> XÓA GAME SAVE, BẮT ĐẦU LẠI TỪ ĐẦU -> CHỌN MODE -> CHỌN CHỈ SỐ KHỞI ĐẦU, BẮT ĐẦU GAME
 
@@ -22,7 +22,7 @@ KHỞI ĐẦU Ở THIÊN ĐỊA GIỚI -> phần này sẽ làm tutorial sơ b�
 
 
 
-SẼ CÓ 3 MAP, TUYỆT TÌNH CỐC, LƯU QUỲNH VŨ, CỬU THIÊN CÁC (các map farm 30p reset 1 lần tính theo thời gian thực ngoài đời), mỗi chỗ sẽ có 1 cổng hồi máu -> ĐÁNH NHAU THEO TURNBASE, CÓ CÁC SKILL(PHÁT TRIỂN TRONG LÚC LÀM), LÚC TỚI GẦN CÁC VẬT PHẨM HOẶC ENEMY THÌ HIỆN "E để tương tác".
+SẼ CÓ 3 MAP, TUYỆT TÌNH CỐC, LƯU QUỲNH VŨ, CỬU THIÊN CÁC (các map farm 30p reset 1 lần tính theo thời gian thực ngoài đời), mỗi chỗ sẽ có 1 cổng hồi máu
 
 MAP 1 CỬU THIÊN CÁC(CHỢ)
 
@@ -34,17 +34,19 @@ MAP 4 LÔI VÂN ÂM GIỚI(FINAL BOSS) -> 1 BOSS SIÊU MẠNH
 
 
 
+
+
 ##### CỐT LÕI -> LÚC NÀO NHÂN VẬT ĐỘT PHÁ, THÌ TĂNG MÁU, DMG, ĐỘ KHÓ LÊN, BOSS CŨNG TĂNG NHƯNG KHÔNG ĐÁNG KỂ, TĂNG MỨC MÀ PLAYER VẪN CÓ THỂ ĐÁNH BẠI KHI CHƠI ĐỦ LÂU CHỨ KH BỊ POWERCREEP
 
 
 
 
 
-MAP 1: CỬU THIÊN CÁC -> 
+MAP 1: CỬU THIÊN CÁC ->
 
 \- có hình ngôi nhà(có chữ shop kế bên) -> onclick() -> mua vật phẩm bằng orb kiếm được nhờ farm quái ở bí cảnh
 
-ở đó có bán 
+ở đó có bán
 
 \+ hồi hp
 
@@ -76,7 +78,7 @@ spawn 1 boss siêu mạnh đứng 1 chỗ.
 
 DROP ITEM: Tùy vào đột phá hiện tại của player để quyết định khả năng rơi item
 
-CÁC ITEM CHÍNH: 
+CÁC ITEM CHÍNH:
 
 ORB -> ĐỘT PHÁ, CHẾ ĐỒ
 
@@ -87,4 +89,62 @@ NEM CHUA + RAU MÁ: THUỐC TĂNG DAME
 chưa hoàn thiện,...
 
 
+
+
+
+┌──────────────────────────────────────────────┐
+
+│              PRESENTATION                    │
+
+│                                              │
+
+│   CombatUI     InventoryUI     CharacterUI   │
+
+│                MonoBehaviour                 │
+
+└──────────────────────┬───────────────────────┘
+
+&#x20;                      │
+
+&#x20;                      ▼
+
+┌──────────────────────────────────────────────┐
+
+│              GAMEPLAY LOGIC                  │
+
+│                                              │
+
+│   CombatSystem       InventorySystem         │
+
+│   CharacterStats     DamageCalculator        │
+
+│   ShopSystem         ProgressionSystem       │
+
+│                                              │
+
+│                  Pure C#                     │
+
+└──────────────────────┬───────────────────────┘
+
+&#x20;                      │
+
+&#x20;                      ▼
+
+┌──────────────────────────────────────────────┐
+
+│                    DATA                      │
+
+│                                              │
+
+│    Static Data           Runtime Data        │
+
+│    ScriptableObject      C# Classes          │
+
+│                              │               │
+
+│                              ▼               │
+
+│                         JSON Save            │
+
+└──────────────────────────────────────────────┘
 
