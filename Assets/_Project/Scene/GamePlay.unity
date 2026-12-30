@@ -2777,7 +2777,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Combat.CombatUIController
   combatConfig: {fileID: 11400000, guid: ade3ec474e0021b41be102534dc4d71f, type: 2}
-  playerData: {fileID: 11400000, guid: efb36a7c2a5a301469712b7bf0819c30, type: 2}
+  playerSession: {fileID: 918429758}
   enemyData: {fileID: 11400000, guid: bb678c6a0fe51364bab57f62582213e3, type: 2}
   autoStartCombat: 1
   canEscape: 1
@@ -3612,6 +3612,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 918429757}
+  - component: {fileID: 918429758}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -3634,6 +3635,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &918429758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918429756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d4c0fd284d48a438007f1a5181212f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Character.PlayerSession
+  playerData: {fileID: 11400000, guid: efb36a7c2a5a301469712b7bf0819c30, type: 2}
 --- !u!1 &951463228
 GameObject:
   m_ObjectHideFlags: 0
