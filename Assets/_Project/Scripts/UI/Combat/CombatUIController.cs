@@ -1,6 +1,4 @@
-﻿// [NEW] CombatUIController.cs
-
-using System.Collections;
+﻿using System.Collections;
 using GiangHoKy.Character;
 using GiangHoKy.Combat;
 using GiangHoKy.UI.Common;
@@ -12,7 +10,7 @@ namespace GiangHoKy.UI.Combat
     public class CombatUIController : MonoBehaviour
     {
         // ==============================
-        // [NEW] COMBAT CONFIGURATION
+        // COMBAT CONFIGURATION
         // ==============================
 
         [Header("Cấu hình chiến đấu")]
@@ -33,7 +31,7 @@ namespace GiangHoKy.UI.Combat
         private bool canEscape = true;
 
         // ==============================
-        // [NEW] CHARACTER UI
+        // CHARACTER UI
         // ==============================
 
         [Header("Thông tin nhân vật")]
@@ -51,7 +49,7 @@ namespace GiangHoKy.UI.Combat
         private string enemySubtitle = "Yêu Thú";
 
         // ==============================
-        // [NEW] COMBAT UI
+        // COMBAT UI
         // ==============================
 
         [Header("Giao diện chiến đấu")]
@@ -65,6 +63,10 @@ namespace GiangHoKy.UI.Combat
         [SerializeField]
         private CombatLogUI combatLogUI;
 
+        // [NEW] Cửa sổ kết quả trận đấu.
+        [SerializeField]
+        private CombatResultUI combatResultUI;
+
         [Header("Nút hành động")]
 
         [SerializeField]
@@ -72,7 +74,7 @@ namespace GiangHoKy.UI.Combat
             new CombatActionButtonUI[5];
 
         // ==============================
-        // [NEW] TIMING
+        // TIMING
         // ==============================
 
         [Header("Thời gian hiển thị")]
@@ -90,7 +92,7 @@ namespace GiangHoKy.UI.Combat
         private float combatEndDelay = 1f;
 
         // ==============================
-        // [NEW] RUNTIME DATA
+        // RUNTIME DATA
         // ==============================
 
         private CombatSystem combat;
@@ -109,7 +111,10 @@ namespace GiangHoKy.UI.Combat
             None,
             ResolveEnemy,
             UnlockInput,
-            ShowResult
+            ShowResult,
+
+            // [NEW] Đang chờ người chơi nhấn Tiếp tục.
+            AwaitContinue
         }
 
         private PendingStep pendingStep;
@@ -123,8 +128,12 @@ namespace GiangHoKy.UI.Combat
 
         public bool IsProcessing => isProcessing;
 
+        // [NEW] Kiểm tra trạng thái chờ xác nhận kết quả.
+        public bool IsAwaitingContinue =>
+            pendingStep == PendingStep.AwaitContinue;
+
         // ==============================
-        // [NEW] UNITY LIFECYCLE
+        // UNITY LIFECYCLE
         // ==============================
 
         private void Start()
@@ -141,6 +150,7 @@ namespace GiangHoKy.UI.Combat
             }
         }
 
+        // [MODIFIED] Khôi phục đúng trạng thái UI khi bật lại.
         private void OnEnable()
         {
             if (!isInitialized)
@@ -149,6 +159,17 @@ namespace GiangHoKy.UI.Combat
             }
 
             BindUI();
+
+            // [NEW] Hiển thị lại kết quả chưa được xác nhận.
+            if (pendingStep == PendingStep.AwaitContinue)
+            {
+                if (combat.IsCombatFinished)
+                {
+                    combatResultUI.ShowResult(combat);
+                }
+
+                return;
+            }
 
             if (pendingStep != PendingStep.None)
             {
@@ -169,7 +190,7 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] INITIALIZATION
+        // INITIALIZATION
         // ==============================
 
         // Khởi tạo CombatSystem và kết nối giao diện.
@@ -196,10 +217,13 @@ namespace GiangHoKy.UI.Combat
 
             combatLogUI.ClearLog();
 
+            // [NEW] Đảm bảo cửa sổ kết quả ban đầu được ẩn.
+            combatResultUI.Hide();
+
             return true;
         }
 
-        // Kiểm tra các tham chiếu bắt buộc.
+        // [MODIFIED] Kiểm tra thêm CombatResultUI.
         private bool ValidateReferences()
         {
             if (combatConfig == null ||
@@ -207,11 +231,24 @@ namespace GiangHoKy.UI.Combat
                 enemyInfoUI == null ||
                 turnNumberText == null ||
                 enemyIntentUI == null ||
-                combatLogUI == null)
+                combatLogUI == null ||
+                combatResultUI == null)
             {
                 Debug.LogError(
                     $"[{nameof(CombatUIController)}] " +
                     "Thiếu CombatConfig hoặc UI References.",
+                    this
+                );
+
+                return false;
+            }
+
+            // [NEW] Kiểm tra component hiển thị kết quả.
+            if (!combatResultUI.isActiveAndEnabled)
+            {
+                Debug.LogError(
+                    $"[{nameof(CombatUIController)}] " +
+                    "CombatResultUI chưa được bật.",
                     this
                 );
 
@@ -263,10 +300,10 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] BIND / UNBIND
+        // BIND / UNBIND
         // ==============================
 
-        // Kết nối sự kiện combat và các nút hành động.
+        // [MODIFIED] Đăng ký thêm sự kiện Tiếp tục.
         private void BindUI()
         {
             if (!isInitialized || isBound)
@@ -276,6 +313,10 @@ namespace GiangHoKy.UI.Combat
 
             combat.OnStateChanged += HandleStateChanged;
             combat.OnTurnStarted += HandleTurnStarted;
+
+            // [NEW] Nhận sự kiện từ cửa sổ kết quả.
+            combatResultUI.OnContinueRequested +=
+                HandleContinueRequested;
 
             foreach (CombatActionButtonUI button in actionButtons)
             {
@@ -318,7 +359,7 @@ namespace GiangHoKy.UI.Combat
             UpdateTurnNumber(combat.TurnCount);
         }
 
-        // Hủy đăng ký khi giao diện bị tắt.
+        // [MODIFIED] Hủy đăng ký sự kiện kết quả.
         private void UnbindUI()
         {
             if (!isBound)
@@ -328,6 +369,15 @@ namespace GiangHoKy.UI.Combat
 
             combat.OnStateChanged -= HandleStateChanged;
             combat.OnTurnStarted -= HandleTurnStarted;
+
+            // [NEW] Hủy callback và ẩn cửa sổ kết quả.
+            if (combatResultUI != null)
+            {
+                combatResultUI.OnContinueRequested -=
+                    HandleContinueRequested;
+
+                combatResultUI.Hide();
+            }
 
             if (combat.Player != null)
             {
@@ -362,7 +412,7 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] START COMBAT
+        // START COMBAT
         // ==============================
 
         // Bắt đầu trận bằng dữ liệu đang gán trong Inspector.
@@ -396,7 +446,7 @@ namespace GiangHoKy.UI.Combat
             );
         }
 
-        // Bắt đầu trận với Player runtime được cung cấp.
+        // [MODIFIED] Kiểm tra trạng thái kết quả trước trận mới.
         public bool StartCombat(
             CharacterStats runtimePlayer,
             EnemyDataSO targetEnemy,
@@ -404,6 +454,18 @@ namespace GiangHoKy.UI.Combat
         {
             if (!isActiveAndEnabled || !Initialize())
             {
+                return false;
+            }
+
+            // [NEW] Không bỏ qua cửa sổ kết quả chưa xác nhận.
+            if (IsAwaitingContinue)
+            {
+                Debug.LogWarning(
+                    $"[{nameof(CombatUIController)}] " +
+                    "Hãy nhấn Tiếp tục trước khi bắt đầu trận mới.",
+                    this
+                );
+
                 return false;
             }
 
@@ -455,6 +517,9 @@ namespace GiangHoKy.UI.Combat
 
             predictedDamageBeforeGuard = 0;
 
+            // [NEW] Dọn giao diện kết quả của trận trước.
+            combatResultUI.Hide();
+
             BindCombatViews();
 
             RefreshActionButtons();
@@ -468,7 +533,7 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] PLAYER ACTION
+        // PLAYER ACTION
         // ==============================
 
         // Tiếp nhận hành động từ CombatActionButtonUI.
@@ -537,7 +602,7 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] COMBAT SEQUENCE
+        // COMBAT SEQUENCE
         // ==============================
 
         // Điều phối thời gian đọc log và chuyển lượt.
@@ -576,10 +641,10 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] ENEMY ACTION
+        // ENEMY ACTION
         // ==============================
 
-        // Xử lý lượt Enemy và hiển thị đúng hành động vừa diễn ra.
+        // Xử lý lượt Enemy và hiển thị hành động vừa diễn ra.
         private void ResolveEnemyAction()
         {
             if (combat.State != CombatState.EnemyTurn)
@@ -660,13 +725,18 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] COMBAT RESULT
+        // [MODIFIED] COMBAT RESULT
         // ==============================
 
-        // Hiển thị kết quả sau khi người chơi đã đọc log cuối.
+        // Hiển thị log và cửa sổ kết quả trận đấu.
         private void ShowCombatResult()
         {
-            pendingStep = PendingStep.None;
+            // [NEW] Chỉ hiển thị kết quả hợp lệ một lần.
+            if (!combat.IsCombatFinished ||
+                IsAwaitingContinue)
+            {
+                return;
+            }
 
             switch (combat.State)
             {
@@ -692,13 +762,55 @@ namespace GiangHoKy.UI.Combat
                     combatLogUI.ShowEscape();
 
                     break;
+
+                default:
+
+                    return;
             }
 
+            // [NEW] Ghi nhớ đang chờ người chơi xác nhận.
+            pendingStep = PendingStep.AwaitContinue;
+
             SetProcessing(false);
+
+            // [NEW] Hiển thị thống kê thực tế.
+            // Phần thưởng sẽ được kết nối sau khi có Wallet
+            // và Inventory.
+            combatResultUI.ShowResult(combat);
         }
 
         // ==============================
-        // [NEW] EVENT HANDLERS
+        // [NEW] CONTINUE HANDLER
+        // ==============================
+
+        // Xử lý khi người chơi xác nhận kết quả.
+        private void HandleContinueRequested(
+            CombatState result)
+        {
+            if (!isBound ||
+                !IsAwaitingContinue ||
+                !combat.IsCombatFinished ||
+                result != combat.State)
+            {
+                return;
+            }
+
+            pendingStep = PendingStep.None;
+
+            SetProcessing(false);
+
+            // CombatResultUI đã tự đóng cửa sổ.
+            //
+            // Sau khi có hệ thống map:
+            // Victory: trở về khu vực khám phá.
+            // Defeat: trở về Cửu Thiên Các.
+            // Escaped: trở về map hiện tại.
+            //
+            // Hiện tại giữ nguyên dữ liệu trận đấu.
+        }
+
+        // ==============================
+        // EVENT HANDLERS
         // ==============================
 
         // Đồng bộ nút khi trạng thái combat thay đổi.
@@ -724,7 +836,7 @@ namespace GiangHoKy.UI.Combat
         }
 
         // ==============================
-        // [NEW] UI REFRESH
+        // UI REFRESH
         // ==============================
 
         // Hiển thị số lượt theo định dạng 01, 02, 03...
@@ -768,7 +880,7 @@ namespace GiangHoKy.UI.Combat
 #if UNITY_EDITOR
 
         // ==============================
-        // [NEW] EDITOR TEST
+        // EDITOR TEST
         // ==============================
 
         // Bắt đầu trận tiếp theo và giữ HP/MP hiện tại.
@@ -788,7 +900,7 @@ namespace GiangHoKy.UI.Combat
             StartConfiguredCombat();
         }
 
-        // Tạo Player mới để kiểm thử lại từ đầu.
+        // [MODIFIED] Reset Player và cửa sổ kết quả.
         [ContextMenu("Test/02 - Reset Player And Restart")]
         private void TestResetPlayerAndRestart()
         {
@@ -812,6 +924,9 @@ namespace GiangHoKy.UI.Combat
             StopAllCoroutines();
 
             UnbindUI();
+
+            // [NEW] Đảm bảo không giữ kết quả cũ khi reset.
+            combatResultUI.Hide();
 
             combat = new CombatSystem(combatConfig);
 
