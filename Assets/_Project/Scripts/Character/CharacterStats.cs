@@ -1,4 +1,6 @@
-﻿using System;
+﻿// [MODIFIED] CharacterStats.cs
+
+using System;
 
 namespace GiangHoKy.Character
 {
@@ -63,6 +65,42 @@ namespace GiangHoKy.Character
 
             CurrentHP = MaxHP;
             CurrentMP = MaxMP;
+        }
+
+        // ==============================
+        // [NEW] CẬP NHẬT CHỈ SỐ
+        // ==============================
+
+        // Áp dụng chỉ số tổng và giữ HP/MP hiện tại.
+        internal void ApplyStats(
+            int maxHP,
+            int maxMP,
+            int attack,
+            int defense)
+        {
+            int previousMaxHP = MaxHP;
+            int previousMaxMP = MaxMP;
+
+            MaxHP = Math.Max(1, maxHP);
+            MaxMP = Math.Max(0, maxMP);
+
+            Attack = Math.Max(0, attack);
+            Defense = Math.Max(0, defense);
+
+            // Không hồi miễn phí khi tăng giới hạn.
+            CurrentHP = Math.Min(CurrentHP, MaxHP);
+            CurrentMP = Math.Min(CurrentMP, MaxMP);
+
+            // Chỉ thông báo sau khi cập nhật toàn bộ chỉ số.
+            if (previousMaxHP != MaxHP)
+            {
+                OnHPChanged?.Invoke(CurrentHP, MaxHP);
+            }
+
+            if (previousMaxMP != MaxMP)
+            {
+                OnMPChanged?.Invoke(CurrentMP, MaxMP);
+            }
         }
 
         // ==============================

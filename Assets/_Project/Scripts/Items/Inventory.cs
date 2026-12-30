@@ -1,4 +1,4 @@
-﻿// [NEW] Inventory.cs
+﻿// [MODIFIED] Inventory.cs
 
 using System;
 using System.Collections.Generic;
@@ -39,6 +39,9 @@ namespace GiangHoKy.Items
         // Danh sách chỉ đọc dành cho các hệ thống khác.
         public IReadOnlyList<InventorySlot> Slots { get; }
 
+        // [NEW] Hệ thống trang bị gắn với hành trang.
+        public EquipmentSystem Equipment { get; }
+
         // ==============================
         // EVENTS
         // ==============================
@@ -50,7 +53,7 @@ namespace GiangHoKy.Items
         // CONSTRUCTOR
         // ==============================
 
-        // Khởi tạo hành trang với sức chứa xác định.
+        // [MODIFIED] Khởi tạo hành trang và hệ thống trang bị.
         public Inventory(int capacity = DefaultCapacity)
         {
             if (capacity <= 0)
@@ -66,6 +69,9 @@ namespace GiangHoKy.Items
             slots = new List<InventorySlot>();
 
             Slots = slots.AsReadOnly();
+
+            // [NEW]
+            Equipment = new EquipmentSystem(this);
         }
 
         // ==============================
@@ -120,6 +126,20 @@ namespace GiangHoKy.Items
         public bool ContainsEquipment(string instanceId)
         {
             return FindEquipmentIndex(instanceId) >= 0;
+        }
+
+        // [NEW] Lấy trang bị trong túi mà không xóa.
+        public EquipmentInstance GetEquipment(
+            string instanceId)
+        {
+            int index = FindEquipmentIndex(instanceId);
+
+            if (index < 0)
+            {
+                return null;
+            }
+
+            return slots[index].Equipment;
         }
 
         // ==============================
@@ -401,7 +421,7 @@ namespace GiangHoKy.Items
         // CHECK EQUIPMENT CAPACITY
         // ==============================
 
-        // Kiểm tra khả năng nhận một trang bị.
+        // [MODIFIED] Kiểm tra trang bị trong túi và đang mặc.
         public InventoryResult CanAddEquipment(
             EquipmentInstance equipment)
         {
@@ -417,7 +437,9 @@ namespace GiangHoKy.Items
                 return InventoryResult.InvalidItemType;
             }
 
-            if (ContainsEquipment(equipment.InstanceId))
+            // [MODIFIED] Ngăn trùng ID ở cả hai vị trí.
+            if (ContainsEquipment(equipment.InstanceId) ||
+                Equipment.IsEquipped(equipment.InstanceId))
             {
                 return InventoryResult.DuplicateEquipment;
             }
@@ -493,6 +515,116 @@ namespace GiangHoKy.Items
             NotifyInventoryChanged();
 
             return InventoryResult.Success;
+        }
+
+        // ==============================
+        // [NEW] EQUIPMENT EXCHANGE
+        // ==============================
+
+        // Chuyển trang bị giữa hành trang và vị trí đang mặc.
+        // Chưa phát event cho tới khi EquipmentSystem hoàn tất.
+        internal InventoryResult TryExchangeEquipment(
+            EquipmentInstance incoming,
+            EquipmentInstance outgoing)
+        {
+            if (incoming == null && outgoing == null)
+            {
+                return InventoryResult.InvalidItem;
+            }
+
+            int incomingIndex = -1;
+
+            if (incoming != null)
+            {
+                incomingIndex =
+                    FindEquipmentIndex(incoming.InstanceId);
+
+                if (incomingIndex < 0 ||
+                    !ReferenceEquals(
+                        slots[incomingIndex].Equipment,
+                        incoming))
+                {
+                    return InventoryResult.ItemNotFound;
+                }
+
+                if (Equipment.IsEquipped(incoming.InstanceId))
+                {
+                    return InventoryResult.DuplicateEquipment;
+                }
+            }
+
+            InventorySlot outgoingSlot = null;
+
+            if (outgoing != null)
+            {
+                if (outgoing.Data == null ||
+                    !outgoing.Data.IsValid())
+                {
+                    return InventoryResult.InvalidItem;
+                }
+
+                if (!ReferenceEquals(
+                        Equipment.GetEquipped(
+                            outgoing.EquipmentSlot
+                        ),
+                        outgoing))
+                {
+                    return InventoryResult.ItemNotFound;
+                }
+
+                if (ContainsEquipment(outgoing.InstanceId))
+                {
+                    return InventoryResult.DuplicateEquipment;
+                }
+
+                if (incoming == null && IsFull)
+                {
+                    return InventoryResult.InventoryFull;
+                }
+
+                if (incoming != null &&
+                    incoming.EquipmentSlot !=
+                    outgoing.EquipmentSlot)
+                {
+                    return InventoryResult.InvalidItemType;
+                }
+
+                InventoryResult result =
+                    InventorySlot.TryCreateEquipment(
+                        outgoing,
+                        out outgoingSlot
+                    );
+
+                if (result != InventoryResult.Success)
+                {
+                    return result;
+                }
+            }
+
+            // Tất cả điều kiện đã hợp lệ.
+            if (incoming != null && outgoing != null)
+            {
+                // Hoán đổi trực tiếp tại ô hiện có.
+                slots[incomingIndex] = outgoingSlot;
+            }
+            else if (incoming != null)
+            {
+                // Mặc vào vị trí trống.
+                slots.RemoveAt(incomingIndex);
+            }
+            else
+            {
+                // Tháo trang bị về hành trang.
+                slots.Add(outgoingSlot);
+            }
+
+            return InventoryResult.Success;
+        }
+
+        // [NEW] Thông báo sau khi giao dịch hoàn tất.
+        internal void NotifyEquipmentExchange()
+        {
+            NotifyInventoryChanged();
         }
 
         // ==============================
