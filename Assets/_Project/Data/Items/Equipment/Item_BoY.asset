@@ -26,4 +26,4 @@ MonoBehaviour:
   maxHPBonus: 15
   maxMPBonus: 0
   attackBonus: 0
-  defenseBonus: 0
+  defenseBonus: 3
