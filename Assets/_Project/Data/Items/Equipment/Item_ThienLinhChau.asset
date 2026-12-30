@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f908404ac805564ead62738af47f930, type: 3}
+  m_Name: Item_ThienLinhChau
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.EquipmentDataSO
+  itemId: equipment_celestial_pearl
+  itemName: "Thi\xEAn Linh Ch\xE2u"
+  description: "B\u1EA3o ch\xE2u ng\u01B0ng t\u1EE5 t\u1EEB linh kh\xED tr\u1EDDi \u0111\u1EA5t qua h\xE0ng ngh\xECn n\u0103m, b\xEAn trong \u1EA9n ch\u1EE9a ngu\u1ED3n s\u1EE9c m\u1EA1nh huy\u1EC1n di\u1EC7u, gi\xFAp ch\u1EE7 nh\xE2n t\u0103ng c\u01B0\u1EDDng c\u1EA3 th\u1EC3 ch\u1EA5t l\u1EABn linh l\u1EF1c."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 2
+  maxStack: 1
+  canBuy: 0
+  buyPrice: 0
+  canSell: 1
+  sellPrice: 200
+  equipmentSlot: 2
+  maxHPBonus: 25
+  maxMPBonus: 25
+  attackBonus: 4
+  defenseBonus: 3

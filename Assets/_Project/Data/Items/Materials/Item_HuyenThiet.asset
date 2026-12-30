@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c673293f118f2d349bc37c1391ef8219, type: 3}
+  m_Name: Item_HuyenThiet
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.MaterialDataSO
+  itemId: material_dark_iron
+  itemName: "Huy\u1EC1n Thi\u1EBFt"
+  description: "Lo\u1EA1i kim lo\u1EA1i \u0111en \u0111\u01B0\u1EE3c h\xECnh th\xE0nh s\xE2u trong l\xF2ng n\xFAi, n\u1ED5i ti\u1EBFng v\u1EDBi \u0111\u1ED9 c\u1EE9ng v\xE0 kh\u1EA3 n\u0103ng ch\u1ECBu l\u1EF1c. L\xE0 nguy\xEAn li\u1EC7u ch\xEDnh d\xF9ng \u0111\u1EC3 c\u01B0\u1EDDng h\xF3a trang b\u1ECB."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 0
+  maxStack: 99
+  canBuy: 1
+  buyPrice: 20
+  canSell: 1
+  sellPrice: 6

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90ac06bc7fe99094198b384413e520fe, type: 3}
+  m_Name: Item_CuongLucDan
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.ConsumableDataSO
+  itemId: consumable_strength_pill
+  itemName: "C\u01B0\u1EDDng L\u1EF1c \u0110an"
+  description: "\u0110an d\u01B0\u1EE3c k\xEDch th\xEDch kh\xED huy\u1EBFt l\u01B0u chuy\u1EC3n, gi\xFAp ng\u01B0\u1EDDi tu luy\u1EC7n b\u1ED9c ph\xE1t s\u1EE9c m\u1EA1nh ti\u1EC1m \u1EA9n. T\u1EA1m th\u1EDDi t\u0103ng 25% s\u1EE9c t\u1EA5n c\xF4ng."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 1
+  maxStack: 99
+  canBuy: 1
+  buyPrice: 80
+  canSell: 1
+  sellPrice: 25
+  consumableType: 1
+  canUseInCombat: 1
+  canUseOutsideCombat: 1
+  hpRecoveryPercent: 0
+  mpRecoveryPercent: 0
+  attackBuffPercent: 25
+  defenseBuffPercent: 0

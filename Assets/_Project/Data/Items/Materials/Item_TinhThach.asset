@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c673293f118f2d349bc37c1391ef8219, type: 3}
+  m_Name: Item_TinhThach
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.MaterialDataSO
+  itemId: material_crystal
+  itemName: "Tinh Th\u1EA1ch"
+  description: "Tinh th\u1EC3 k\u1EBFt t\u1EE5 linh kh\xED qua h\xE0ng tr\u0103m n\u0103m, t\u1ECFa ra \xE1nh s\xE1ng huy\u1EC1n \u1EA3o. C\xF3 kh\u1EA3 n\u0103ng gia t\u0103ng \u0111\u1ED9 b\u1EC1n v\xE0 s\u1EE9c m\u1EA1nh c\u1EE7a trang b\u1ECB khi c\u01B0\u1EDDng h\xF3a \u1EDF c\u1EA5p cao."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 1
+  maxStack: 99
+  canBuy: 0
+  buyPrice: 0
+  canSell: 1
+  sellPrice: 30

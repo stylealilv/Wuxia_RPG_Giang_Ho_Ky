@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c673293f118f2d349bc37c1391ef8219, type: 3}
+  m_Name: Item_LinhThao
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.MaterialDataSO
+  itemId: material_spirit_herb
+  itemName: "Linh Th\u1EA3o"
+  description: "Lo\u1EA1i th\u1EA3o d\u01B0\u1EE3c h\u1EA5p th\u1EE5 linh kh\xED \u0111\u1EA5t tr\u1EDDi, th\u01B0\u1EDDng sinh tr\u01B0\u1EDFng t\u1EA1i nh\u1EEFng v\xF9ng n\xFAi thanh t\u1ECBnh. L\xE0 nguy\xEAn li\u1EC7u c\u01A1 b\u1EA3n \u0111\u1EC3 luy\u1EC7n ch\u1EBF \u0111an d\u01B0\u1EE3c h\u1ED3i ph\u1EE5c."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 0
+  maxStack: 99
+  canBuy: 1
+  buyPrice: 10
+  canSell: 1
+  sellPrice: 3

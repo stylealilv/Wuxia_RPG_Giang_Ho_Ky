@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f908404ac805564ead62738af47f930, type: 3}
+  m_Name: Item_XichDiemKiem
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.EquipmentDataSO
+  itemId: equipment_crimson_flame_sword
+  itemName: "X\xEDch Di\u1EC5m Ki\u1EBFm"
+  description: "Thanh ki\u1EBFm \u0111\u01B0\u1EE3c t\xF4i luy\u1EC7n trong \u0111\u1ECBa h\u1ECFa, l\u01B0\u1EE1i ki\u1EBFm \u0111\u1ECF r\u1EF1c nh\u01B0 than h\u1ED3ng. M\u1ED7i \u0111\u01B0\u1EDDng ki\u1EBFm vung ra \u0111\u1EC1u mang theo kh\xED th\u1EBF m\xE3nh li\u1EC7t t\u1EF1a li\u1EC7t di\u1EC5m."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 2
+  maxStack: 1
+  canBuy: 0
+  buyPrice: 0
+  canSell: 1
+  sellPrice: 180
+  equipmentSlot: 0
+  maxHPBonus: 0
+  maxMPBonus: 0
+  attackBonus: 12
+  defenseBonus: 0

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f908404ac805564ead62738af47f930, type: 3}
+  m_Name: Item_BoY
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Items.EquipmentDataSO
+  itemId: equipment_cloth_robe
+  itemName: "B\u1ED1 Y"
+  description: "B\u1ED9 y ph\u1EE5c \u0111\u01B0\u1EE3c may t\u1EEB nhi\u1EC1u l\u1EDBp v\u1EA3i b\u1EC1n ch\u1EAFc, tuy gi\u1EA3n d\u1ECB nh\u01B0ng thu\u1EADn ti\u1EC7n khi h\xE0nh t\u1EA9u giang h\u1ED3 v\xE0 c\xF3 th\u1EC3 gi\u1EA3m b\u1EDBt th\u01B0\u01A1ng t\u1ED5n trong chi\u1EBFn \u0111\u1EA5u."
+  icon: {fileID: 7482667652216324306, guid: 3cdea66a88c2c5a4abe5581f6acd758a, type: 3}
+  rarity: 0
+  maxStack: 1
+  canBuy: 1
+  buyPrice: 100
+  canSell: 1
+  sellPrice: 30
+  equipmentSlot: 1
+  maxHPBonus: 15
+  maxMPBonus: 0
+  attackBonus: 0
+  defenseBonus: 0
