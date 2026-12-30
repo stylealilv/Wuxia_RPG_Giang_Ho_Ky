@@ -1,6 +1,4 @@
-﻿// [NEW] PlayerRuntime.cs
-
-using System;
+﻿using System;
 
 namespace GiangHoKy.Character
 {
@@ -21,11 +19,14 @@ namespace GiangHoKy.Character
         // Chỉ số nhân vật dùng chung trong phiên chơi.
         public CharacterStats Stats { get; }
 
+        // [NEW] Ví tiền tệ của người chơi.
+        public Wallet Wallet { get; }
+
         // ==============================
         // CONSTRUCTOR
         // ==============================
 
-        // Khởi tạo người chơi từ dữ liệu cấu hình.
+        // [MODIFIED] Khởi tạo chỉ số và ví tiền tệ.
         public PlayerRuntime(CharacterDataSO baseData)
         {
             if (baseData == null)
@@ -38,6 +39,9 @@ namespace GiangHoKy.Character
             BaseData = baseData;
 
             Stats = new CharacterStats(baseData);
+
+            // [NEW] Khởi tạo ví với số dư mặc định.
+            Wallet = new Wallet();
         }
     }
 }
