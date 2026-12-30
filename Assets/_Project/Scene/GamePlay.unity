@@ -4114,6 +4114,7 @@ Transform:
   - {fileID: 1041052231}
   - {fileID: 775677656}
   - {fileID: 1655502008}
+  - {fileID: 1292034849}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &997940410
@@ -5525,6 +5526,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1286479030}
   m_CullTransparentMesh: 1
+--- !u!1 &1292034848
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1292034849}
+  - component: {fileID: 1292034850}
+  m_Layer: 0
+  m_Name: EquipmentInstanceTester
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1292034849
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1292034848}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 995084141}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1292034850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1292034848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5766d4ae031e564cb10837310053784, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.Testing.EquipmentInstanceTester
+  weaponData: {fileID: 11400000, guid: 25560ad49dc36824698f747e0a414e05, type: 2}
+  armorData: {fileID: 11400000, guid: a9dedc97be8689c47b2082cd33ce6fe1, type: 2}
+  accessoryData: {fileID: 11400000, guid: f9e84256bd0d9b24cb07df0d01a995d7, type: 2}
+  showPassedTests: 1
 --- !u!1 &1327282864
 GameObject:
   m_ObjectHideFlags: 0
