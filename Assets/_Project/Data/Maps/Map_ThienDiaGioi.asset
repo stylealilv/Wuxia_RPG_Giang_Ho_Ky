@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 062dbd4e83a4d9c47b11770db4d67e78, type: 3}
+  m_Name: Map_ThienDiaGioi
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.World.MapDataSO
+  mapId: map_thien_dia_gioi
+  mapName: "Thi\xEAn \u0110\u1ECBa Gi\u1EDBi"
+  description: "L\u1EA7u c\xE1c nguy nga \u1EA9n hi\u1EC7n gi\u1EEFa t\u1EA7ng m\xE2y, n\u01A1i qu\u1EA7n h\xF9ng t\u1EE5 h\u1ED9i, th\u01B0\u01A1ng nh\xE2n giao th\u01B0\u01A1ng v\xE0 c\xE1c b\u1EADc cao nh\xE2n truy\u1EC1n d\u1EA1y \u0111\u1EA1o ph\xE1p."
+  mapType: 0
+  background: {fileID: 0}
+  backgroundColor: {r: 0.2, g: 0.29411766, b: 0.25882354, a: 1}

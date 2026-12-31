@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 062dbd4e83a4d9c47b11770db4d67e78, type: 3}
+  m_Name: Map_CuuThienCac
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.World.MapDataSO
+  mapId: map_cuu_thien_cac
+  mapName: "C\u1EEDu Thi\xEAn C\xE1c"
+  description: "Gi\u1EEFa non xanh v\xE0 m\xE2y tr\u1EAFng, linh kh\xED \u0111\u1EA5t tr\u1EDDi h\u1ED9i t\u1EE5. \u0110\xE2y l\xE0 n\u01A1i nh\u1EEFng ng\u01B0\u1EDDi m\u1EDBi b\u01B0\u1EDBc ch\xE2n v\xE0o con \u0111\u01B0\u1EDDng tu luy\u1EC7n b\u1EAFt \u0111\u1EA7u h\xE0nh tr\xECnh c\u1EE7a m\xECnh."
+  mapType: 1
+  background: {fileID: 0}
+  backgroundColor: {r: 0.28627452, g: 0.22745098, b: 0.1764706, a: 1}

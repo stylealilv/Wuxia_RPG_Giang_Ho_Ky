@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 062dbd4e83a4d9c47b11770db4d67e78, type: 3}
+  m_Name: Map_LuuQuynhVu
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.World.MapDataSO
+  mapId: map_luu_quynh_vu
+  mapName: "L\u01B0u Qu\u1EF3nh V\u0169"
+  description: "M\u01B0a ph\xF9n ph\u1EE7 k\xEDn r\u1EEBng s\xE2u, t\u1EEBng nh\xE0nh linh th\u1EA3o h\u1EA5p th\u1EE5 tinh hoa nh\u1EADt nguy\u1EC7t. Gi\u1EEFa m\xE0n s\u01B0\u01A1ng t\u0129nh l\u1EB7ng, y\xEAu th\xFA v\u1EABn \xE2m th\u1EA7m r\xECnh r\u1EADp."
+  mapType: 2
+  background: {fileID: 0}
+  backgroundColor: {r: 0.16078432, g: 0.27058825, b: 0.29803923, a: 1}
