@@ -3,6 +3,7 @@
 using System.Collections;
 using GiangHoKy.Character;
 using GiangHoKy.Combat;
+using GiangHoKy.Items;
 using GiangHoKy.UI.Common;
 using GiangHoKy.UI.Inventory;
 using TMPro;
@@ -30,9 +31,10 @@ namespace GiangHoKy.UI.Combat
         [SerializeField] private EnemyIntentUI enemyIntentUI;
         [SerializeField] private CombatLogUI combatLogUI;
         [SerializeField] private CombatResultUI combatResultUI;
-
-        // [NEW] Mở hành trang khi chưa đủ chỗ nhận thưởng.
         [SerializeField] private InventoryUIController inventoryUI;
+
+        // [NEW] Cửa sổ chọn đan dược.
+        [SerializeField] private CombatItemUI combatItemUI;
 
         [Header("Nút hành động")]
         [SerializeField]
@@ -50,13 +52,11 @@ namespace GiangHoKy.UI.Combat
         private float combatEndDelay = 1f;
 
         private CombatSystem combat;
-
-        // [NEW] Một RewardSession cho mỗi CombatSystem.
         private CombatRewardSession rewardSession;
 
         private RewardClaimResult lastClaimResult;
-        private bool isClaimingReward;
 
+        private bool isClaimingReward;
         private bool isInitialized;
         private bool isProcessing;
         private bool isBound;
@@ -88,13 +88,17 @@ namespace GiangHoKy.UI.Combat
         public bool IsAwaitingContinue =>
             pendingStep == PendingStep.AwaitContinue;
 
-        // [NEW] Trạng thái thưởng để kiểm tra tích hợp.
         public bool HasPendingReward =>
             rewardSession != null &&
             rewardSession.HasPendingReward;
 
         public bool IsRewardClaimed =>
             rewardSession?.CurrentReward?.IsClaimed == true;
+
+        // [NEW] Trạng thái cửa sổ chọn vật phẩm.
+        public bool IsSelectingItem =>
+            combatItemUI != null &&
+            combatItemUI.IsVisible;
 
         private void Start()
         {
@@ -119,7 +123,6 @@ namespace GiangHoKy.UI.Combat
 
             BindUI();
 
-            // [MODIFIED] Chỉ render lại, không nhận thưởng.
             if (IsAwaitingContinue)
             {
                 if (combat.IsCombatFinished)
@@ -140,15 +143,11 @@ namespace GiangHoKy.UI.Combat
         {
             StopAllCoroutines();
             UnbindUI();
-
-            // Không Dispose RewardSession tại đây.
         }
 
         private void OnDestroy()
         {
             UnbindUI();
-
-            // [NEW] Chỉ hủy khi kết thúc vòng đời Controller.
             rewardSession?.Dispose();
         }
 
@@ -176,7 +175,6 @@ namespace GiangHoKy.UI.Combat
                 return false;
             }
 
-            // [MODIFIED] Tạo CombatSystem và RewardSession cùng nhau.
             CreateCombatSystem();
 
             isInitialized = true;
@@ -184,13 +182,16 @@ namespace GiangHoKy.UI.Combat
             BindUI();
 
             turnNumberText.text = "--";
+
             combatLogUI.ClearLog();
             combatResultUI.Hide();
+
+            // [NEW]
+            combatItemUI.Hide();
 
             return true;
         }
 
-        // [NEW] Khởi tạo RewardSession trước khi UI đăng ký event.
         private void CreateCombatSystem()
         {
             rewardSession?.Dispose();
@@ -215,7 +216,7 @@ namespace GiangHoKy.UI.Combat
                 return false;
             }
 
-            // [MODIFIED] Kiểm tra thêm Inventory UI.
+            // [MODIFIED] Kiểm tra thêm CombatItemUI.
             if (combatConfig == null ||
                 playerInfoUI == null ||
                 enemyInfoUI == null ||
@@ -223,7 +224,8 @@ namespace GiangHoKy.UI.Combat
                 enemyIntentUI == null ||
                 combatLogUI == null ||
                 combatResultUI == null ||
-                inventoryUI == null)
+                inventoryUI == null ||
+                combatItemUI == null)
             {
                 Debug.LogError(
                     "[CombatUIController] Thiếu CombatConfig hoặc UI References.",
@@ -233,10 +235,11 @@ namespace GiangHoKy.UI.Combat
                 return false;
             }
 
-            if (!combatResultUI.isActiveAndEnabled)
+            if (!combatResultUI.isActiveAndEnabled ||
+                !combatItemUI.isActiveAndEnabled)
             {
                 Debug.LogError(
-                    "[CombatUIController] CombatResultUI chưa được bật.",
+                    "[CombatUIController] CombatResultUI hoặc CombatItemUI chưa được bật.",
                     this
                 );
 
@@ -296,6 +299,11 @@ namespace GiangHoKy.UI.Combat
             combatResultUI.OnContinueRequested +=
                 HandleContinueRequested;
 
+            // [NEW] Đăng ký thao tác chọn và hủy vật phẩm.
+            combatItemUI.OnItemRequested += HandleItemRequested;
+
+            combatItemUI.OnCancelRequested += HandleItemCancelled;
+
             foreach (CombatActionButtonUI button in actionButtons)
             {
                 button.Bind(combatConfig, HandleActionRequested);
@@ -342,6 +350,18 @@ namespace GiangHoKy.UI.Combat
                 combatResultUI.Hide();
             }
 
+            // [NEW] Đóng cửa sổ chọn thuốc và hủy callback.
+            if (combatItemUI != null)
+            {
+                combatItemUI.OnItemRequested -=
+                    HandleItemRequested;
+
+                combatItemUI.OnCancelRequested -=
+                    HandleItemCancelled;
+
+                combatItemUI.Hide();
+            }
+
             if (combat.Player != null)
             {
                 combat.Player.OnMPChanged -= HandlePlayerMPChanged;
@@ -373,7 +393,6 @@ namespace GiangHoKy.UI.Combat
             isBound = false;
         }
 
-        // Bắt đầu trận với dữ liệu Inspector.
         public bool StartConfiguredCombat()
         {
             if (!isActiveAndEnabled || !Initialize())
@@ -394,7 +413,6 @@ namespace GiangHoKy.UI.Combat
             return StartCombat(Player, enemyData, canEscape);
         }
 
-        // [MODIFIED] Bắt đầu trận thông qua RewardSession.
         public bool StartCombat(
             CharacterStats runtimePlayer,
             EnemyDataSO targetEnemy,
@@ -416,7 +434,6 @@ namespace GiangHoKy.UI.Combat
                 return false;
             }
 
-            // [NEW] Không ghi đè phần thưởng chưa nhận.
             if (HasPendingReward || isClaimingReward)
             {
                 combatLogUI.ShowWarning(
@@ -481,6 +498,9 @@ namespace GiangHoKy.UI.Combat
 
             combatResultUI.Hide();
 
+            // [NEW] Không giữ cửa sổ thuốc của trận trước.
+            combatItemUI.Hide();
+
             BindCombatViews();
             RefreshActionButtons();
 
@@ -492,13 +512,22 @@ namespace GiangHoKy.UI.Combat
             return true;
         }
 
+        // [MODIFIED] Tách yêu cầu mở cửa sổ khỏi hành động tốn lượt.
         private void HandleActionRequested(PlayerActionType action)
         {
             if (!isBound ||
                 isProcessing ||
+                IsSelectingItem ||
                 combat.State != CombatState.PlayerTurn)
             {
                 RefreshActionButtons();
+                return;
+            }
+
+            // [NEW] Mở giao diện chưa tiêu hao lượt.
+            if (action == PlayerActionType.Item)
+            {
+                OpenItemSelection();
                 return;
             }
 
@@ -553,7 +582,133 @@ namespace GiangHoKy.UI.Combat
             StartCoroutine(ProcessPendingStep());
         }
 
-        // Giữ thời gian đọc log và chuyển lượt.
+        // [NEW] Mở cửa sổ với dữ liệu Player thật.
+        private void OpenItemSelection()
+        {
+            if (inventoryUI.IsOpen)
+            {
+                combatLogUI.ShowWarning(
+                    "Hãy đóng hành trang trước."
+                );
+
+                RefreshActionButtons();
+
+                return;
+            }
+
+            bool opened = combatItemUI.Show(
+                combat,
+                playerSession.Player
+            );
+
+            if (!opened)
+            {
+                combatLogUI.ShowWarning(
+                    "Không thể mở cửa sổ đan dược."
+                );
+            }
+
+            RefreshActionButtons();
+        }
+
+        // [NEW] Hủy lựa chọn không tiêu hao lượt.
+        private void HandleItemCancelled()
+        {
+            if (!isBound)
+            {
+                return;
+            }
+
+            RefreshActionButtons();
+        }
+
+        // [NEW] Yêu cầu CombatSystem sử dụng vật phẩm.
+        private void HandleItemRequested(ConsumableDataSO item)
+        {
+            if (!isBound ||
+                isProcessing ||
+                !IsSelectingItem ||
+                combat.State != CombatState.PlayerTurn)
+            {
+                if (combatItemUI.IsVisible)
+                {
+                    combatItemUI.ShowError(
+                        CombatActionResult.InvalidState
+                    );
+                }
+
+                return;
+            }
+
+            SetProcessing(true);
+
+            CombatActionResult result = combat.TryUseItem(
+                playerSession.Player,
+                item
+            );
+
+            if (result != CombatActionResult.Success)
+            {
+                combatItemUI.ShowError(result);
+
+                SetProcessing(false);
+
+                return;
+            }
+
+            // CombatSystem đã thực hiện giao dịch và chuyển lượt.
+            pendingStep = PendingStep.ResolveEnemy;
+
+            combatItemUI.Hide();
+
+            ShowItemUsageLog();
+
+            if (isActiveAndEnabled && isBound)
+            {
+                StartCoroutine(ProcessPendingStep());
+            }
+        }
+
+        // [NEW] Hiển thị lượng hồi thực tế do CombatSystem trả về.
+        private void ShowItemUsageLog()
+        {
+            ConsumableDataSO item = combat.LastUsedItem;
+
+            if (item == null)
+            {
+                return;
+            }
+
+            string itemName =
+                $"<color=#F0CC75><b>{item.ItemName}</b></color>";
+
+            string recovery;
+
+            if (combat.LastHPRecovered > 0 &&
+                combat.LastMPRecovered > 0)
+            {
+                recovery =
+                    $"<color=#83D69A>{combat.LastHPRecovered} HP</color>" +
+                    " và " +
+                    $"<color=#83C7F5>{combat.LastMPRecovered} MP</color>";
+            }
+            else if (combat.LastHPRecovered > 0)
+            {
+                recovery =
+                    $"<color=#83D69A>{combat.LastHPRecovered} HP</color>";
+            }
+            else
+            {
+                recovery =
+                    $"<color=#83C7F5>{combat.LastMPRecovered} MP</color>";
+            }
+
+            combatLogUI.ShowCustomMessage(
+                $"Bạn sử dụng {itemName}, hồi phục {recovery}."
+            );
+        }
+
+        // Dùng chung coroutine cho tất cả hành động.
         private IEnumerator ProcessPendingStep()
         {
             if (pendingStep == PendingStep.ResolveEnemy)
@@ -572,6 +727,7 @@ namespace GiangHoKy.UI.Combat
                 );
 
                 ShowCombatResult();
+
                 yield break;
             }
 
@@ -661,7 +817,6 @@ namespace GiangHoKy.UI.Combat
             pendingStep = PendingStep.UnlockInput;
         }
 
-        // [MODIFIED] Xử lý kết quả thật một lần.
         private void ShowCombatResult()
         {
             if (!combat.IsCombatFinished || IsAwaitingContinue)
@@ -669,28 +824,36 @@ namespace GiangHoKy.UI.Combat
                 return;
             }
 
+            // [NEW] Đảm bảo không còn cửa sổ chọn đan.
+            combatItemUI.Hide();
+
             pendingStep = PendingStep.AwaitContinue;
 
             switch (combat.State)
             {
                 case CombatState.Victory:
+
                     combatLogUI.ShowVictory(
                         combat.Enemy.CharacterName,
                         combat.VictoryMPRecovered
                     );
 
-                    // [NEW] Tự động thử nhận thưởng lần đầu.
                     ClaimVictoryReward();
+
                     break;
 
                 case CombatState.Defeat:
+
                     combatLogUI.ShowDefeat(
                         combat.Enemy.CharacterName
                     );
+
                     break;
 
                 case CombatState.Escaped:
+
                     combatLogUI.ShowEscape();
+
                     break;
             }
 
@@ -698,7 +861,6 @@ namespace GiangHoKy.UI.Combat
             RefreshCombatResult();
         }
 
-        // [NEW] Giao dịch thưởng chỉ đi qua RewardSession.
         private void ClaimVictoryReward()
         {
             if (isClaimingReward ||
@@ -737,7 +899,6 @@ namespace GiangHoKy.UI.Combat
             }
         }
 
-        // [NEW] Chỉ cập nhật giao diện, không thay đổi dữ liệu.
         private void RefreshCombatResult()
         {
             if (!isBound ||
@@ -754,7 +915,6 @@ namespace GiangHoKy.UI.Combat
             );
         }
 
-        // [MODIFIED] Tiếp tục hoặc thử nhận lại gói thưởng.
         private void HandleContinueRequested(CombatState result)
         {
             if (!isBound ||
@@ -773,15 +933,12 @@ namespace GiangHoKy.UI.Combat
 
                 RefreshCombatResult();
 
-                // Nếu vẫn thiếu chỗ, mở hành trang.
                 if (lastClaimResult ==
                     RewardClaimResult.InventoryFull)
                 {
                     inventoryUI.Open();
                 }
 
-                // Sau khi nhận lại thành công, giữ bảng kết quả
-                // để người chơi xem trước khi nhấn Tiếp tục.
                 return;
             }
 
@@ -790,8 +947,6 @@ namespace GiangHoKy.UI.Combat
             combatResultUI.Hide();
 
             SetProcessing(false);
-
-            // Step 13 sẽ kết nối điều hướng về map.
         }
 
         private void HandleStateChanged(CombatState state)
@@ -823,6 +978,7 @@ namespace GiangHoKy.UI.Combat
             RefreshActionButtons();
         }
 
+        // [MODIFIED] Khóa hành động khi đang chọn vật phẩm.
         private void RefreshActionButtons()
         {
             if (!isBound)
@@ -834,13 +990,15 @@ namespace GiangHoKy.UI.Combat
                 ? combat.Player.CurrentMP
                 : 0;
 
+            bool lockInput = isProcessing || IsSelectingItem;
+
             foreach (CombatActionButtonUI button in actionButtons)
             {
                 button.SetState(
                     combat.State,
                     currentMP,
                     combat.CanEscape,
-                    isProcessing
+                    lockInput
                 );
             }
         }
@@ -863,7 +1021,6 @@ namespace GiangHoKy.UI.Combat
             StartConfiguredCombat();
         }
 
-        // [MODIFIED] Reset cả CombatSystem và RewardSession.
         [ContextMenu("Test/02 - Reset Player And Restart")]
         private void TestResetPlayerAndRestart()
         {
@@ -886,7 +1043,6 @@ namespace GiangHoKy.UI.Combat
                 return;
             }
 
-            // Tránh vô tình xóa thưởng đang chờ trong lúc test.
             if (HasPendingReward || isClaimingReward)
             {
                 Debug.LogWarning(
@@ -903,9 +1059,13 @@ namespace GiangHoKy.UI.Combat
             }
 
             StopAllCoroutines();
+
             UnbindUI();
 
             combatResultUI.Hide();
+
+            // [NEW]
+            combatItemUI.Hide();
 
             if (!playerSession.ResetPlayerForTesting())
             {
@@ -930,10 +1090,11 @@ namespace GiangHoKy.UI.Combat
             predictedDamageBeforeGuard = 0;
 
             BindUI();
+
             StartConfiguredCombat();
         }
 
-        // [MODIFIED] Bổ sung trạng thái phần thưởng.
+        // [MODIFIED] Bổ sung trạng thái chọn vật phẩm.
         [ContextMenu("Test/03 - Print Combat Status")]
         private void TestPrintCombatStatus()
         {
@@ -963,6 +1124,7 @@ namespace GiangHoKy.UI.Combat
                 $"Enemy HP: {combat.Enemy.CurrentHP}/{combat.Enemy.MaxHP}\n" +
                 $"Can Escape: {combat.CanEscape}\n" +
                 $"Processing: {isProcessing}\n" +
+                $"Selecting Item: {IsSelectingItem}\n" +
                 $"Pending Step: {pendingStep}\n" +
                 $"Shared Player: {ReferenceEquals(combat.Player, Player)}\n" +
                 $"Reward Pending: {HasPendingReward}\n" +
@@ -995,9 +1157,15 @@ namespace GiangHoKy.UI.Combat
             CharacterStats stats = playerSession.Player.Stats;
 
             bool sameControllerStats = ReferenceEquals(Player, stats);
-            bool sameCombatStats = ReferenceEquals(combat.Player, stats);
-            bool sameHP = combat.Player.CurrentHP == stats.CurrentHP;
-            bool sameMP = combat.Player.CurrentMP == stats.CurrentMP;
+
+            bool sameCombatStats =
+                ReferenceEquals(combat.Player, stats);
+
+            bool sameHP =
+                combat.Player.CurrentHP == stats.CurrentHP;
+
+            bool sameMP =
+                combat.Player.CurrentMP == stats.CurrentMP;
 
             bool passed =
                 sameControllerStats &&
@@ -1023,6 +1191,103 @@ namespace GiangHoKy.UI.Combat
             {
                 Debug.LogError(message, this);
             }
+        }
+
+        // [NEW] Cấp thuốc vào PlayerSession thật để test tích hợp.
+        [ContextMenu("Test/05 - Add Combat Recovery Pills")]
+        private void TestAddCombatRecoveryPills()
+        {
+            if (!Application.isPlaying ||
+                !isInitialized ||
+                !isBound ||
+                isProcessing ||
+                combat.State != CombatState.PlayerTurn)
+            {
+                Debug.LogWarning(
+                    "Hãy chạy test trong lượt Player.",
+                    this
+                );
+
+                return;
+            }
+
+            const string path =
+                "Assets/_Project/Data/Items/Consumables/";
+
+            ConsumableDataSO hpPill =
+                UnityEditor.AssetDatabase
+                    .LoadAssetAtPath<ConsumableDataSO>(
+                        path + "Item_HoiHuyetDan.asset"
+                    );
+
+            ConsumableDataSO mpPill =
+                UnityEditor.AssetDatabase
+                    .LoadAssetAtPath<ConsumableDataSO>(
+                        path + "Item_HoiLinhDan.asset"
+                    );
+
+            if (hpPill == null || mpPill == null)
+            {
+                Debug.LogError(
+                    "Không tìm thấy asset đan hồi phục.",
+                    this
+                );
+
+                return;
+            }
+
+            PlayerRuntime player = playerSession.Player;
+
+            if (player.Inventory.GetQuantity(hpPill.ItemId) > 0 ||
+                player.Inventory.GetQuantity(mpPill.ItemId) > 0)
+            {
+                Debug.LogWarning(
+                    "Hãy dùng Player chưa có hai loại thuốc để tạo dữ liệu test.",
+                    this
+                );
+
+                return;
+            }
+
+            if (player.Inventory.FreeSlots < 2)
+            {
+                Debug.LogWarning(
+                    "Cần ít nhất hai ô trống.",
+                    this
+                );
+
+                return;
+            }
+
+            // Dùng giao dịch đã kiểm thử để thêm cả hai loại.
+            var testPackage = new CombatReward(
+                0,
+                0,
+                new (ItemDataSO, int)[]
+                {
+                    (hpPill, 5),
+                    (mpPill, 3)
+                }
+            );
+
+            RewardClaimResult result =
+                testPackage.TryClaim(player);
+
+            if (result != RewardClaimResult.Success)
+            {
+                Debug.LogError(
+                    $"Không thể thêm thuốc kiểm thử: {result}",
+                    this
+                );
+
+                return;
+            }
+
+            Debug.Log(
+                "[Combat Item Test] Đã thêm " +
+                "5 Hồi Huyết Đan và 3 Hồi Linh Đan.",
+                this
+            );
         }
 
 #endif

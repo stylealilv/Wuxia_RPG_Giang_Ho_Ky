@@ -1,36 +1,22 @@
-﻿using System;
+﻿// [MODIFIED] CombatSystem.cs
+
+using System;
 using GiangHoKy.Character;
+using GiangHoKy.Items;
 
 namespace GiangHoKy.Combat
 {
     public class CombatSystem
     {
-        // ==============================
-        // DỮ LIỆU CẤU HÌNH
-        // ==============================
-
         private readonly CombatConfigSO combatConfig;
 
-        // ==============================
-        // NHÂN VẬT THAM CHIẾN
-        // ==============================
-
         public CharacterStats Player { get; private set; }
-
         public CharacterStats Enemy { get; private set; }
-
         public EnemyBehavior Behavior { get; private set; }
 
-        // ==============================
-        // TRẠNG THÁI CHIẾN ĐẤU
-        // ==============================
-
         public CombatState State { get; private set; }
-
         public int TurnCount { get; private set; }
-
         public bool CanEscape { get; private set; }
-
         public bool IsPlayerGuarding { get; private set; }
 
         public bool IsCombatActive =>
@@ -42,29 +28,18 @@ namespace GiangHoKy.Combat
             State == CombatState.Defeat ||
             State == CombatState.Escaped;
 
-        // ==============================
-        // KẾT QUẢ HÀNH ĐỘNG
-        // ==============================
-
         public int LastPlayerDamage { get; private set; }
-
         public int LastEnemyDamage { get; private set; }
-
         public int LastMPRecovered { get; private set; }
-
         public int VictoryMPRecovered { get; private set; }
 
-        // ==============================
-        // EVENTS
-        // ==============================
+        public int LastHPRecovered { get; private set; }
+        public ConsumableDataSO LastUsedItem { get; private set; }
+
+        private bool isExecutingAction;
 
         public event Action<CombatState> OnStateChanged;
-
         public event Action<int> OnTurnStarted;
-
-        // ==============================
-        // KHỞI TẠO
-        // ==============================
 
         public CombatSystem(CombatConfigSO combatConfig)
         {
@@ -76,21 +51,16 @@ namespace GiangHoKy.Combat
             }
 
             this.combatConfig = combatConfig;
-
             State = CombatState.None;
         }
 
-        // ==============================
-        // BẮT ĐẦU TRẬN ĐẤU
-        // ==============================
-
+        // Bắt đầu trận mới, giữ nguyên Player hiện tại.
         public bool StartCombat(
             CharacterStats player,
             EnemyDataSO enemyData,
             bool canEscape = true)
         {
-            // Không cho phép mở trận mới khi đang chiến đấu.
-            if (IsCombatActive)
+            if (IsCombatActive || isExecutingAction)
             {
                 return false;
             }
@@ -106,10 +76,8 @@ namespace GiangHoKy.Combat
                 return false;
             }
 
-            // Giữ nguyên Player hiện tại.
             Player = player;
 
-            // Khởi tạo Enemy mới cho trận đấu.
             Enemy = new CharacterStats(enemyData);
 
             Behavior = new EnemyBehavior(
@@ -118,28 +86,19 @@ namespace GiangHoKy.Combat
             );
 
             CanEscape = canEscape;
-
             TurnCount = 1;
 
-            IsPlayerGuarding = false;
+            ResetActionResults();
 
-            LastPlayerDamage = 0;
-            LastEnemyDamage = 0;
-            LastMPRecovered = 0;
             VictoryMPRecovered = 0;
 
             ChangeState(CombatState.PlayerTurn);
-
             OnTurnStarted?.Invoke(TurnCount);
 
             return true;
         }
 
-        // ==============================
-        // ENEMY INTENT
-        // ==============================
-
-        // Dự báo sát thương trước khi Player lựa chọn.
+        // Dự báo sát thương của Enemy.
         public int GetEnemyIntentDamage(
             bool previewGuard = false)
         {
@@ -160,19 +119,29 @@ namespace GiangHoKy.Combat
             );
         }
 
-        // ==============================
-        // LƯỢT NGƯỜI CHƠI
-        // ==============================
+        // Xóa kết quả sau khi hành động được xác thực.
+        private void ResetActionResults()
+        {
+            LastPlayerDamage = 0;
+            LastEnemyDamage = 0;
+            LastMPRecovered = 0;
+            LastHPRecovered = 0;
+            LastUsedItem = null;
 
+            IsPlayerGuarding = false;
+        }
+
+        // Xử lý các hành động thông thường.
         public CombatActionResult TryPerformPlayerAction(
             PlayerActionType action)
         {
-            if (State != CombatState.PlayerTurn)
+            if (isExecutingAction ||
+                State != CombatState.PlayerTurn ||
+                Player.IsDead)
             {
                 return CombatActionResult.InvalidState;
             }
 
-            // Kiểm tra điều kiện trước khi thay đổi dữ liệu.
             switch (action)
             {
                 case PlayerActionType.NormalAttack:
@@ -182,7 +151,7 @@ namespace GiangHoKy.Combat
                 case PlayerActionType.Skill:
 
                     if (!Player.HasEnoughMP(
-                        combatConfig.SkillMPCost))
+                            combatConfig.SkillMPCost))
                     {
                         return CombatActionResult.NotEnoughMP;
                     }
@@ -198,61 +167,239 @@ namespace GiangHoKy.Combat
 
                     break;
 
+                case PlayerActionType.Item:
+                    return CombatActionResult.InvalidItem;
+
                 default:
                     return CombatActionResult.InvalidAction;
             }
 
-            // Xóa kết quả của lượt trước.
-            LastPlayerDamage = 0;
-            LastEnemyDamage = 0;
-            LastMPRecovered = 0;
+            isExecutingAction = true;
 
-            IsPlayerGuarding = false;
-
-            // Thực hiện hành động đã được xác thực.
-            switch (action)
+            try
             {
-                case PlayerActionType.NormalAttack:
+                ResetActionResults();
 
-                    PerformNormalAttack();
-                    break;
+                switch (action)
+                {
+                    case PlayerActionType.NormalAttack:
+                        PerformNormalAttack();
+                        break;
 
-                case PlayerActionType.Skill:
+                    case PlayerActionType.Skill:
+                        PerformSkill();
+                        break;
 
-                    PerformSkill();
-                    break;
+                    case PlayerActionType.Guard:
+                        PerformGuard();
+                        break;
 
-                case PlayerActionType.Guard:
+                    case PlayerActionType.Escape:
+                        EndCombat(CombatState.Escaped);
+                        return CombatActionResult.Success;
+                }
 
-                    PerformGuard();
-                    break;
-
-                case PlayerActionType.Escape:
-
-                    EndCombat(CombatState.Escaped);
-
+                if (Enemy.IsDead)
+                {
+                    EndCombat(CombatState.Victory);
                     return CombatActionResult.Success;
-            }
+                }
 
-            // Enemy chết thì kết thúc trận ngay lập tức.
-            if (Enemy.IsDead)
-            {
-                EndCombat(CombatState.Victory);
+                ChangeState(CombatState.EnemyTurn);
 
                 return CombatActionResult.Success;
             }
+            finally
+            {
+                isExecutingAction = false;
+            }
+        }
 
-            // Chuyển sang lượt Enemy.
-            ChangeState(CombatState.EnemyTurn);
+        // Kiểm tra điều kiện sử dụng vật phẩm.
+        public CombatActionResult CanUseItem(
+            PlayerRuntime player,
+            ConsumableDataSO item)
+        {
+            if (isExecutingAction ||
+                State != CombatState.PlayerTurn ||
+                Player == null ||
+                Player.IsDead ||
+                Enemy == null ||
+                Enemy.IsDead)
+            {
+                return CombatActionResult.InvalidState;
+            }
+
+            if (player == null ||
+                !ReferenceEquals(player.Stats, Player))
+            {
+                return CombatActionResult.InvalidPlayer;
+            }
+
+            if (item == null || !item.IsValid())
+            {
+                return CombatActionResult.InvalidItem;
+            }
+
+            if (!item.CanUseInCombat ||
+                item.ConsumableType != ConsumableType.Recovery)
+            {
+                return CombatActionResult.ItemNotAllowed;
+            }
+
+            bool found = false;
+
+            for (int i = player.Inventory.Slots.Count - 1;
+                 i >= 0;
+                 i--)
+            {
+                InventorySlot slot = player.Inventory.Slots[i];
+
+                if (!string.Equals(
+                        slot.ItemId,
+                        item.ItemId,
+                        StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (!ReferenceEquals(slot.Data, item))
+                {
+                    return CombatActionResult.InvalidItem;
+                }
+
+                found = slot.Quantity > 0;
+                break;
+            }
+
+            if (!found)
+            {
+                return CombatActionResult.ItemNotFound;
+            }
+
+            bool canRecoverHP =
+                item.HPRecoveryPercent > 0 &&
+                Player.CurrentHP < Player.MaxHP;
+
+            bool canRecoverMP =
+                item.MPRecoveryPercent > 0 &&
+                Player.CurrentMP < Player.MaxMP;
+
+            if (!canRecoverHP && !canRecoverMP)
+            {
+                return CombatActionResult.NoRecoveryNeeded;
+            }
 
             return CombatActionResult.Success;
         }
 
-        // ==============================
-        // HÀNH ĐỘNG CỦA PLAYER
-        // ==============================
+        // [NEW] Dự báo lượng hồi thực tế mà không thay đổi dữ liệu.
+        public CombatActionResult GetItemRecoveryPreview(
+            PlayerRuntime player,
+            ConsumableDataSO item,
+            out int hpRecovery,
+            out int mpRecovery)
+        {
+            hpRecovery = 0;
+            mpRecovery = 0;
 
-        // Tấn công thường và hồi nội lực.
+            CombatActionResult result = CanUseItem(player, item);
+
+            if (result != CombatActionResult.Success)
+            {
+                return result;
+            }
+
+            int hpAmount = CalculateRecovery(
+                Player.MaxHP,
+                item.HPRecoveryPercent
+            );
+
+            int mpAmount = CalculateRecovery(
+                Player.MaxMP,
+                item.MPRecoveryPercent
+            );
+
+            hpRecovery = Math.Min(
+                hpAmount,
+                Player.MaxHP - Player.CurrentHP
+            );
+
+            mpRecovery = Math.Min(
+                mpAmount,
+                Player.MaxMP - Player.CurrentMP
+            );
+
+            return CombatActionResult.Success;
+        }
+
+        // [MODIFIED] Dùng chung công thức với dự báo giao diện.
+        public CombatActionResult TryUseItem(
+            PlayerRuntime player,
+            ConsumableDataSO item)
+        {
+            CombatActionResult validation =
+                GetItemRecoveryPreview(
+                    player,
+                    item,
+                    out int hpAmount,
+                    out int mpAmount
+                );
+
+            if (validation != CombatActionResult.Success)
+            {
+                return validation;
+            }
+
+            isExecutingAction = true;
+
+            try
+            {
+                InventoryResult result =
+                    player.Inventory.TryRemoveItem(
+                        item.ItemId,
+                        1
+                    );
+
+                if (result != InventoryResult.Success)
+                {
+                    return CombatActionResult.ItemConsumptionFailed;
+                }
+
+                ResetActionResults();
+
+                LastUsedItem = item;
+
+                LastHPRecovered = Player.Heal(hpAmount);
+
+                LastMPRecovered = Player.RestoreMP(mpAmount);
+
+                ChangeState(CombatState.EnemyTurn);
+
+                return CombatActionResult.Success;
+            }
+            finally
+            {
+                isExecutingAction = false;
+            }
+        }
+
+        // Tính hồi phục theo phần trăm chỉ số tối đa.
+        private static int CalculateRecovery(
+            int maximum,
+            int percent)
+        {
+            if (maximum <= 0 || percent <= 0)
+            {
+                return 0;
+            }
+
+            long amount =
+                ((long)maximum * percent + 50L) / 100L;
+
+            return (int)Math.Max(1L, amount);
+        }
+
         private void PerformNormalAttack()
         {
             DealPlayerDamage(
@@ -264,7 +411,6 @@ namespace GiangHoKy.Combat
             );
         }
 
-        // Sử dụng võ công.
         private void PerformSkill()
         {
             Player.TrySpendMP(
@@ -276,13 +422,11 @@ namespace GiangHoKy.Combat
             );
         }
 
-        // Kích hoạt trạng thái phòng thủ.
         private void PerformGuard()
         {
             IsPlayerGuarding = true;
         }
 
-        // Tính sát thương Player gây ra cho Enemy.
         private void DealPlayerDamage(float multiplier)
         {
             int damage = DamageCalculator.CalculateDamage(
@@ -296,69 +440,66 @@ namespace GiangHoKy.Combat
             LastPlayerDamage = Enemy.TakeDamage(damage);
         }
 
-        // ==============================
-        // LƯỢT KẺ ĐỊCH
-        // ==============================
-
+        // Xử lý lượt Enemy.
         public bool ResolveEnemyTurn()
         {
-            if (State != CombatState.EnemyTurn)
+            if (isExecutingAction ||
+                State != CombatState.EnemyTurn)
             {
                 return false;
             }
 
-            if (Enemy.IsDead)
+            isExecutingAction = true;
+
+            try
             {
-                EndCombat(CombatState.Victory);
+                if (Enemy.IsDead)
+                {
+                    EndCombat(CombatState.Victory);
+                    return false;
+                }
 
-                return false;
-            }
+                if (Behavior.IsAttacking)
+                {
+                    PerformEnemyAttack();
+                }
 
-            // Enemy chỉ gây sát thương khi đang tấn công.
-            if (Behavior.IsAttacking)
-            {
-                PerformEnemyAttack();
-            }
+                IsPlayerGuarding = false;
 
-            // Phòng thủ chỉ tồn tại trong một lượt.
-            IsPlayerGuarding = false;
+                if (Player.IsDead)
+                {
+                    EndCombat(CombatState.Defeat);
+                    return true;
+                }
 
-            // Kiểm tra người chơi tử trận.
-            if (Player.IsDead)
-            {
-                EndCombat(CombatState.Defeat);
+                Behavior.AdvanceAction();
+
+                TurnCount++;
+
+                ChangeState(CombatState.PlayerTurn);
+
+                OnTurnStarted?.Invoke(TurnCount);
 
                 return true;
             }
-
-            // Chuyển sang hành động tiếp theo của Enemy.
-            Behavior.AdvanceAction();
-
-            TurnCount++;
-
-            ChangeState(CombatState.PlayerTurn);
-
-            OnTurnStarted?.Invoke(TurnCount);
-
-            return true;
+            finally
+            {
+                isExecutingAction = false;
+            }
         }
 
-        // Thực hiện đòn tấn công của Enemy.
         private void PerformEnemyAttack()
         {
-            // Tính sát thương trước khi Player phòng thủ.
             int originalDamage =
                 Behavior.CalculateIntentDamage(
                     Enemy,
                     Player
                 );
 
-            // Tính sát thương sau khi áp dụng phòng thủ.
             int finalDamage = GetEnemyIntentDamage();
 
             LastEnemyDamage = Player.TakeDamage(finalDamage);
 
-            // Chỉ hồi MP khi phòng thủ thực sự giảm sát thương.
             if (IsPlayerGuarding &&
                 !Player.IsDead &&
                 finalDamage < originalDamage)
@@ -369,13 +510,8 @@ namespace GiangHoKy.Combat
             }
         }
 
-        // ==============================
-        // KẾT THÚC TRẬN ĐẤU
-        // ==============================
-
         private void EndCombat(CombatState result)
         {
-            // Tránh xử lý kết thúc nhiều lần.
             if (!IsCombatActive)
             {
                 return;
@@ -391,7 +527,6 @@ namespace GiangHoKy.Combat
             ChangeState(result);
         }
 
-        // Hồi 30% MaxMP sau chiến thắng.
         private void RecoverVictoryMP()
         {
             int recovery = combatConfig
@@ -399,10 +534,6 @@ namespace GiangHoKy.Combat
 
             VictoryMPRecovered = Player.RestoreMP(recovery);
         }
-
-        // ==============================
-        // QUẢN LÝ STATE
-        // ==============================
 
         private void ChangeState(CombatState newState)
         {

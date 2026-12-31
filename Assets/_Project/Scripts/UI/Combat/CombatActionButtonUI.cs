@@ -1,4 +1,4 @@
-﻿// [NEW] CombatActionButtonUI.cs
+﻿// [MODIFIED] CombatActionButtonUI.cs
 
 using System;
 using GiangHoKy.Combat;
@@ -12,8 +12,7 @@ namespace GiangHoKy.UI.Combat
     [RequireComponent(typeof(CanvasGroup))]
     public class CombatActionButtonUI : MonoBehaviour
     {
-        // [NEW] Phân loại nút dành riêng cho giao diện.
-        // Item chưa phải hành động hợp lệ trong CombatSystem.
+        // [MODIFIED] Giữ nguyên giá trị enum đã serialize.
         private enum ButtonType
         {
             NormalAttack = 0,
@@ -24,22 +23,15 @@ namespace GiangHoKy.UI.Combat
         }
 
         [Header("Action Settings")]
-        [SerializeField]
-        private ButtonType buttonType;
+        [SerializeField] private ButtonType buttonType;
 
         [Header("UI References")]
-        [SerializeField]
-        private Button actionButton;
-
-        [SerializeField]
-        private CanvasGroup canvasGroup;
-
-        [SerializeField]
-        private TMP_Text actionDetailText;
+        [SerializeField] private Button actionButton;
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private TMP_Text actionDetailText;
 
         [Header("Disabled Appearance")]
-        [SerializeField]
-        [Range(0f, 1f)]
+        [SerializeField, Range(0f, 1f)]
         private float disabledAlpha = 0.65f;
 
         [SerializeField]
@@ -47,7 +39,6 @@ namespace GiangHoKy.UI.Combat
             new Color32(255, 145, 125, 255);
 
         private CombatConfigSO config;
-
         private Action<PlayerActionType> onActionRequested;
 
         private Color defaultDetailColor;
@@ -61,12 +52,12 @@ namespace GiangHoKy.UI.Combat
         private bool isBound;
         private bool isInitialized;
 
-        // [NEW] Khởi tạo và lưu giao diện gốc của từng instance.
         private void Awake()
         {
             Initialize();
         }
 
+        // Lưu giao diện gốc của từng instance.
         private void Initialize()
         {
             if (isInitialized)
@@ -89,9 +80,9 @@ namespace GiangHoKy.UI.Combat
                 actionDetailText == null)
             {
                 Debug.LogError(
-                    $"[{nameof(CombatActionButtonUI)}] " +
-                    $"{name} thiếu UI References.",
-                    this);
+                    $"[CombatActionButtonUI] {name} thiếu UI References.",
+                    this
+                );
 
                 enabled = false;
                 return;
@@ -103,7 +94,6 @@ namespace GiangHoKy.UI.Combat
             isInitialized = true;
         }
 
-        // [NEW] Đăng ký click khi component được bật.
         private void OnEnable()
         {
             Initialize();
@@ -118,7 +108,6 @@ namespace GiangHoKy.UI.Combat
             Refresh();
         }
 
-        // [NEW] Hủy listener để tránh đăng ký trùng.
         private void OnDisable()
         {
             if (actionButton != null)
@@ -133,7 +122,7 @@ namespace GiangHoKy.UI.Combat
             Unbind();
         }
 
-        // [NEW] Kết nối với Controller.
+        // Kết nối Button với Controller.
         public void Bind(
             CombatConfigSO combatConfig,
             Action<PlayerActionType> actionRequested)
@@ -150,9 +139,9 @@ namespace GiangHoKy.UI.Combat
             if (combatConfig == null)
             {
                 Debug.LogError(
-                    $"[{nameof(CombatActionButtonUI)}] " +
-                    $"{name} chưa được cung cấp CombatConfig.",
-                    this);
+                    $"[CombatActionButtonUI] {name} thiếu CombatConfig.",
+                    this
+                );
 
                 return;
             }
@@ -160,9 +149,9 @@ namespace GiangHoKy.UI.Combat
             if (actionRequested == null)
             {
                 Debug.LogError(
-                    $"[{nameof(CombatActionButtonUI)}] " +
-                    $"{name} chưa được cung cấp callback.",
-                    this);
+                    $"[CombatActionButtonUI] {name} thiếu callback.",
+                    this
+                );
 
                 return;
             }
@@ -175,7 +164,6 @@ namespace GiangHoKy.UI.Combat
             Refresh();
         }
 
-        // [NEW] Ngắt kết nối và khóa nút.
         public void Unbind()
         {
             config = null;
@@ -183,18 +171,21 @@ namespace GiangHoKy.UI.Combat
 
             currentState = CombatState.None;
             currentMP = 0;
+
             canEscape = false;
             isProcessing = false;
             isBound = false;
 
-            if (isInitialized && actionButton != null &&
-                canvasGroup != null && actionDetailText != null)
+            if (isInitialized &&
+                actionButton != null &&
+                canvasGroup != null &&
+                actionDetailText != null)
             {
                 Refresh();
             }
         }
 
-        // [NEW] Nhận trạng thái hiện tại từ Controller.
+        // Nhận trạng thái chiến đấu từ Controller.
         public void SetState(
             CombatState state,
             int playerMP,
@@ -203,6 +194,7 @@ namespace GiangHoKy.UI.Combat
         {
             currentState = state;
             currentMP = Mathf.Max(0, playerMP);
+
             canEscape = allowEscape;
             isProcessing = processing;
 
@@ -212,15 +204,9 @@ namespace GiangHoKy.UI.Combat
             }
         }
 
-        // [NEW] Cập nhật trạng thái hiển thị của nút.
+        // [MODIFIED] ItemButton sử dụng cùng quy tắc khóa lượt.
         private void Refresh()
         {
-            if (buttonType == ButtonType.Item)
-            {
-                SetAppearance(false, "Chưa mở");
-                return;
-            }
-
             if (!isBound ||
                 config == null ||
                 currentState == CombatState.None)
@@ -255,7 +241,8 @@ namespace GiangHoKy.UI.Combat
 
                     SetAppearance(
                         true,
-                        $"+{config.NormalAttackMPRecovery} MP");
+                        $"+{config.NormalAttackMPRecovery} MP"
+                    );
 
                     break;
 
@@ -266,25 +253,36 @@ namespace GiangHoKy.UI.Combat
                         SetAppearance(
                             false,
                             $"Cần {config.SkillMPCost} MP",
-                            true);
+                            true
+                        );
 
                         return;
                     }
 
                     SetAppearance(
                         true,
-                        $"-{config.SkillMPCost} MP");
+                        $"-{config.SkillMPCost} MP"
+                    );
 
                     break;
 
                 case ButtonType.Guard:
 
                     int reductionPercent = Mathf.RoundToInt(
-                        config.GuardDamageReduction * 100f);
+                        config.GuardDamageReduction * 100f
+                    );
 
                     SetAppearance(
                         true,
-                        $"Giảm {reductionPercent}%");
+                        $"Giảm {reductionPercent}%"
+                    );
+
+                    break;
+
+                // [NEW] Mở cửa sổ chọn đan dược.
+                case ButtonType.Item:
+
+                    SetAppearance(true, "Đan dược");
 
                     break;
 
@@ -295,7 +293,8 @@ namespace GiangHoKy.UI.Combat
                         SetAppearance(
                             false,
                             "Không thể rút",
-                            true);
+                            true
+                        );
 
                         return;
                     }
@@ -307,11 +306,11 @@ namespace GiangHoKy.UI.Combat
                 default:
 
                     SetAppearance(false, "Không hợp lệ");
+
                     break;
             }
         }
 
-        // [NEW] Điều khiển khả năng bấm và giao diện.
         private void SetAppearance(
             bool interactable,
             string detail,
@@ -329,39 +328,39 @@ namespace GiangHoKy.UI.Combat
                 showWarning ? warningColor : defaultDetailColor;
         }
 
-        // [NEW] Chuyển loại nút UI thành hành động combat hợp lệ.
+        // [MODIFIED] Ánh xạ enum UI sang enum Combat.
         private bool TryGetAction(out PlayerActionType action)
         {
             switch (buttonType)
             {
                 case ButtonType.NormalAttack:
-
                     action = PlayerActionType.NormalAttack;
                     return true;
 
                 case ButtonType.Skill:
-
                     action = PlayerActionType.Skill;
                     return true;
 
                 case ButtonType.Guard:
-
                     action = PlayerActionType.Guard;
                     return true;
 
-                case ButtonType.Escape:
+                // [NEW]
+                case ButtonType.Item:
+                    action = PlayerActionType.Item;
+                    return true;
 
+                case ButtonType.Escape:
                     action = PlayerActionType.Escape;
                     return true;
 
                 default:
-
                     action = default;
                     return false;
             }
         }
 
-        // [NEW] Gửi yêu cầu hành động và khóa click lặp.
+        // Khóa click lặp trước khi gửi yêu cầu.
         private void HandleClick()
         {
             if (!isBound ||
@@ -387,12 +386,9 @@ namespace GiangHoKy.UI.Combat
 
 #if UNITY_EDITOR
 
-        // [NEW] Dữ liệu kiểm thử riêng trong Unity Editor.
         [Header("Editor Test")]
-        [SerializeField]
-        private CombatConfigSO testConfig;
+        [SerializeField] private CombatConfigSO testConfig;
 
-        // [NEW] Cập nhật tất cả nút cùng ActionButtonGroup.
         private void ApplyTestState(
             CombatState state,
             int playerMP,
@@ -403,25 +399,18 @@ namespace GiangHoKy.UI.Combat
             {
                 Debug.LogWarning(
                     "Hãy bật Play Mode trước khi test.",
-                    this);
+                    this
+                );
 
                 return;
             }
 
-            if (testConfig == null)
+            if (testConfig == null || transform.parent == null)
             {
                 Debug.LogWarning(
-                    "Chưa gán Test Config.",
-                    this);
-
-                return;
-            }
-
-            if (transform.parent == null)
-            {
-                Debug.LogWarning(
-                    "Không tìm thấy ActionButtonGroup.",
-                    this);
+                    "Thiếu Test Config hoặc ActionButtonGroup.",
+                    this
+                );
 
                 return;
             }
@@ -429,7 +418,8 @@ namespace GiangHoKy.UI.Combat
             CombatActionButtonUI[] buttons =
                 transform.parent
                     .GetComponentsInChildren<CombatActionButtonUI>(
-                        true);
+                        true
+                    );
 
             foreach (CombatActionButtonUI button in buttons)
             {
@@ -439,7 +429,8 @@ namespace GiangHoKy.UI.Combat
                     state,
                     playerMP,
                     allowEscape,
-                    processing);
+                    processing
+                );
             }
 
             Debug.Log(
@@ -447,122 +438,83 @@ namespace GiangHoKy.UI.Combat
                 $"State: {state} | MP: {playerMP} | " +
                 $"CanEscape: {allowEscape} | " +
                 $"Processing: {processing}",
-                this);
+                this
+            );
         }
 
-        // [NEW] Mô phỏng Controller nhận hành động.
         private void HandleTestAction(PlayerActionType action)
         {
             Debug.Log(
-                $"[CombatActionButtonUI Test] " +
-                $"Requested: {action}",
-                this);
+                $"[CombatActionButtonUI Test] Requested: {action}",
+                this
+            );
 
             ApplyTestState(
                 CombatState.PlayerTurn,
                 50,
                 true,
-                true);
+                true
+            );
         }
 
         [ContextMenu("Test/01 - No Combat")]
         private void TestNoCombat()
         {
-            ApplyTestState(
-                CombatState.None,
-                50,
-                true,
-                false);
+            ApplyTestState(CombatState.None, 50, true, false);
         }
 
         [ContextMenu("Test/02 - Player Turn - Full MP")]
         private void TestPlayerTurn()
         {
-            ApplyTestState(
-                CombatState.PlayerTurn,
-                50,
-                true,
-                false);
+            ApplyTestState(CombatState.PlayerTurn, 50, true, false);
         }
 
         [ContextMenu("Test/03 - Player Turn - 19 MP")]
         private void TestInsufficientMP()
         {
-            ApplyTestState(
-                CombatState.PlayerTurn,
-                19,
-                true,
-                false);
+            ApplyTestState(CombatState.PlayerTurn, 19, true, false);
         }
 
         [ContextMenu("Test/04 - Player Turn - 20 MP")]
         private void TestExactMP()
         {
-            ApplyTestState(
-                CombatState.PlayerTurn,
-                20,
-                true,
-                false);
+            ApplyTestState(CombatState.PlayerTurn, 20, true, false);
         }
 
         [ContextMenu("Test/05 - Escape Not Allowed")]
         private void TestEscapeNotAllowed()
         {
-            ApplyTestState(
-                CombatState.PlayerTurn,
-                50,
-                false,
-                false);
+            ApplyTestState(CombatState.PlayerTurn, 50, false, false);
         }
 
         [ContextMenu("Test/06 - Enemy Turn")]
         private void TestEnemyTurn()
         {
-            ApplyTestState(
-                CombatState.EnemyTurn,
-                50,
-                true,
-                false);
+            ApplyTestState(CombatState.EnemyTurn, 50, true, false);
         }
 
         [ContextMenu("Test/07 - Processing")]
         private void TestProcessing()
         {
-            ApplyTestState(
-                CombatState.PlayerTurn,
-                50,
-                true,
-                true);
+            ApplyTestState(CombatState.PlayerTurn, 50, true, true);
         }
 
         [ContextMenu("Test/08 - Victory")]
         private void TestVictory()
         {
-            ApplyTestState(
-                CombatState.Victory,
-                50,
-                true,
-                false);
+            ApplyTestState(CombatState.Victory, 50, true, false);
         }
 
         [ContextMenu("Test/09 - Defeat")]
         private void TestDefeat()
         {
-            ApplyTestState(
-                CombatState.Defeat,
-                0,
-                true,
-                false);
+            ApplyTestState(CombatState.Defeat, 0, true, false);
         }
 
         [ContextMenu("Test/10 - Escaped")]
         private void TestEscaped()
         {
-            ApplyTestState(
-                CombatState.Escaped,
-                30,
-                true,
-                false);
+            ApplyTestState(CombatState.Escaped, 30, true, false);
         }
 
 #endif
