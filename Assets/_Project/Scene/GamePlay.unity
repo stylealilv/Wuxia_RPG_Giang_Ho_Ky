@@ -3842,6 +3842,7 @@ GameObject:
   m_Component:
   - component: {fileID: 424397226}
   - component: {fileID: 424397227}
+  - component: {fileID: 424397228}
   m_Layer: 5
   m_Name: InventoryPanel
   m_TagString: Untagged
@@ -3882,6 +3883,30 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &424397228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424397225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb03985931bcd94499c1c06fc782a4ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.UI.Inventory.InventoryUIController
+  playerSession: {fileID: 918429758}
+  characterUI: {fileID: 1803829438}
+  itemDetailUI: {fileID: 824303474}
+  inventoryGrid: {fileID: 1101049247}
+  capacityText: {fileID: 2030364252}
+  silverText: {fileID: 608816987}
+  orbText: {fileID: 604537303}
+  feedbackText: {fileID: 670223992}
+  closeButton: {fileID: 184276461}
+  normalColor: {r: 0.76862746, g: 0.69411767, b: 0.5529412, a: 1}
+  successColor: {r: 0.5686275, g: 0.827451, b: 0.60784316, a: 1}
+  errorColor: {r: 0.9019608, g: 0.56078434, b: 0.48235294, a: 1}
 --- !u!1 &431540884
 GameObject:
   m_ObjectHideFlags: 0
@@ -17173,7 +17198,7 @@ GameObject:
   - component: {fileID: 1836487056}
   - component: {fileID: 1836487055}
   m_Layer: 5
-  m_Name: 'PlaceholderText      '
+  m_Name: PlaceholderText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

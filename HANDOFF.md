@@ -1,6 +1,6 @@
 # Giang Hồ Ký — bàn giao phiên phát triển
 
-**Đọc nhanh · Day 3 — 11E Equipment System.** 11A đã chốt, 11B–11D đã PASS và commit. Ba script 11E đã có trên máy, chưa commit, chưa có xác nhận compile hoặc test sau thay đổi. Đọc mục 2, 3, 7 và 8 trước. Tiếp tục từ kiểm tra 11E, không tạo lại script. Product Management đã chốt.
+**Đọc nhanh · Day 3 — Step 12 · Combat Rewards & Item Usage.** Người dùng xác nhận 11I PASS, Step 11 đã hoàn thành. Chưa bắt đầu code Step 12. Đọc mục 2, 3, 7, 8 trước. Product Management đã chốt. Tiếp tục ngay phần thưởng chiến đấu, không làm lại 11. Lưu ý thay đổi local chưa commit và InventoryPanel đang bật trong scene đã lưu.
 
 ## 1. Mục tiêu và đầu ra
 
@@ -52,15 +52,16 @@ Bài tập 03 Mini Wuxia RPG, 7 ngày làm việc (56 giờ). Các nhãn Day là
 
 ## 3. Trạng thái repo local khi bàn giao
 
-- Root `C:\Workspace\C#\Wuxia`. Origin https://github.com/stylealilv/Wuxia_RPG_Giang_Ho_Ky.git . Nhánh main, HEAD `fd18c1d`, trùng origin/main local khi kiểm tra, chưa fetch. Mốc cũ `800b85a` tích hợp Combat UI và `b880814` dựng khung kết quả tới 9G.2B.
+- Root `C:\Workspace\C#\Wuxia`. Origin https://github.com/stylealilv/Wuxia_RPG_Giang_Ho_Ky.git . Nhánh main, HEAD `e8bed97`, trùng origin/main local khi kiểm tra, chưa fetch. Mốc cũ `800b85a` tích hợp Combat UI và `b880814` dựng khung kết quả tới 9G.2B.
 - `3366a74` (9G) thêm CombatResultUI.cs và RewardItemSlot.prefab kèm .meta, sửa CombatUIController.cs, GamePlay.unity, 3 font SDF và HANDOFF.md.
 - `e1fb7bd` (10A) thêm PlayerRuntime.cs, PlayerSession.cs và .meta, sửa CombatUIController.cs, GamePlay.unity và 2 font BeVietnamPro SDF.
 - `bdd1535` (10B) thêm Wallet.cs, WalletTester.cs, WalletIntegrationTester.cs và .meta, sửa PlayerRuntime.cs, GamePlay.unity và BeVietnamPro-Bold SDF.asset.
 - dacbd8f (10C) gồm 5 script Items, 16 asset và .meta, kèm 3 font SDF và HANDOFF.md. af5fb0b (10D) thêm EquipmentInstance và tester trên DebugTools. e8186fa (10E) thêm ItemDataTester và sửa Bố Y DEF +3. fd18c1d (11B–11D) thêm InventoryResult, InventorySlot, Inventory, InventoryTester cùng .meta.
-- **11E chưa commit**. Trước khi ghi bàn giao, Git có đúng 5 file thuộc 11E dưới Assets/_Project/ gồm Scripts/Items/Inventory.cs đã sửa, Scripts/Items/EquipmentSystem.cs và Scripts/Debug/Editor/EquipmentSystemTester.cs mới cùng hai .meta tương ứng. Không có thay đổi scene hoặc asset. Sau lần bàn giao này có thêm HANDOFF.md đã sửa riêng. Clone HEAD sẽ thiếu 11E.
+- `c5df591` (11E–11G) tích hợp EquipmentSystem và PlayerRuntime cùng tester. `7263252` (11H.1–2) dựng cửa sổ, lưới, CharacterPanel và prefab. `e8bed97` (11H.3–6) thêm InventorySlotUI, InventoryCharacterUI, ItemDetailUI cùng giao diện chi tiết.
+- **11H.7–11I đã PASS, chưa commit khi kiểm tra.** Dưới Assets/_Project/ có Scripts/UI/Inventory/InventoryUIController.cs mới cùng .meta, thay đổi Scene/GamePlay.unity, Prefabs/UI/Inventory/InventorySlot.prefab và hai font BeVietnamPro Bold/Regular SDF. HANDOFF.md thay đổi sau lần kiểm tra. Clone HEAD lúc này thiếu controller. Người dùng tự quản lý Git. Đọc lại status và log trước khi nhắc commit vì trạng thái có thể đã đổi.
 
 - Unity **6000.6.8f1**, uGUI 2.6.0, TMP, Input System 1.20.1, EventSystem dùng Input System UI Input Module. Build Settings bật MainMenu rồi GamePlay. MainMenu có sẵn một số đối tượng như StartButton, ResumeBtn, chưa xác nhận luồng menu hoàn chỉnh.
-- Đường dẫn thực dưới `Assets/_Project/` (thư mục **Scene** số ít). Danh mục 40 file C# hiện có, bỏ đuôi .cs trong cây dưới đây.
+- Đường dẫn thực dưới `Assets/_Project/` (thư mục **Scene** số ít). Danh mục 45 file C# hiện có, bỏ đuôi .cs trong cây dưới đây.
 
 ```text
 Scene/                 MainMenu.unity, GamePlay.unity
@@ -74,6 +75,7 @@ Data/Items/Consumables/ Item_HoiHuyetDan, Item_HoiLinhDan, Item_CuongLucDan, Ite
 Data/Items/Equipment/   Item_ThanhPhongKiem, Item_XichDiemKiem, Item_BoY, Item_HuyenThietGiap, Item_ThanhNgocBoi, Item_ThienLinhChau
 Data/Items/Materials/  Item_LinhThao, Item_LinhHoa, Item_HuyenThiet, Item_TinhThach, Item_YeuDan (.asset)
 Prefabs/UI/Combat/     CombatActionButton.prefab, RewardItemSlot.prefab
+Prefabs/UI/Inventory/  InventorySlot.prefab
 Scripts/
   Character/           CharacterDataSO, CharacterStats, EnemyDataSO
                        PlayerRuntime, PlayerSession, Wallet
@@ -84,7 +86,8 @@ Scripts/
   Debug/               CharacterStatsTester, DamageCalculatorTester,
                        EnemyBehaviorTester, CombatSystemTester, CombatPlayground
                        WalletTester, WalletIntegrationTester, EquipmentInstanceTester
-  Debug/Editor/        ItemDataTester, InventoryTester, EquipmentSystemTester
+  Debug/Editor/        ItemDataTester, InventoryTester, EquipmentSystemTester, InventoryEquipmentIntegrationTester
+  UI/Inventory/        InventorySlotUI, InventoryCharacterUI, ItemDetailUI, InventoryUIController
   UI/Common/           StatBarUI, CharacterInfoUI
   UI/Combat/           EnemyIntentUI, CombatLogUI, CombatActionButtonUI, CombatUIController, CombatResultUI
 ```
@@ -93,7 +96,7 @@ Scripts/
 
 ### Quan hệ giữa các module
 
-- Player_BaseData → PlayerSession trên Systems → PlayerRuntime → Stats và Wallet. CombatUIController truyền đúng Stats vào CombatSystem, các view cùng đọc instance này. Một nguồn dữ liệu giúp HP/MP không lệch khi chuyển trận và không reset ví khi bật/tắt UI. Session hiện gắn với scene GamePlay, chưa có bảo đảm giữ dữ liệu qua việc tải lại scene.
+- Player_BaseData → PlayerSession trên Systems → PlayerRuntime → Stats, Wallet, Inventory và Equipment. CombatUIController truyền đúng Stats vào CombatSystem, các view cùng đọc instance này. Một nguồn dữ liệu giúp HP/MP không lệch khi chuyển trận và không reset ví khi bật/tắt UI. Session hiện gắn với scene GamePlay, chưa có bảo đảm giữ dữ liệu qua việc tải lại scene.
 - EnemyDataSO → EnemyBehavior và CharacterStats mới của địch. CombatSystem xử lý lượt, DamageCalculator tính damage, Controller điều phối UI. CombatResultUI chỉ hiển thị. Wallet đã có nhưng nhận thưởng thật, xử lý phạt và chuyển map vẫn chờ các bước sau.
 - ItemTypes → ItemDataSO → MaterialDataSO, ConsumableDataSO, EquipmentDataSO. Các hệ thống Inventory, Shop, crafting và phần thưởng dự kiến dùng chung cấu hình qua asset. Giữ tỷ lệ rơi ở nguồn thưởng, định lượng ở công thức, số đang sở hữu và cấp nâng ở dữ liệu runtime để cùng một nguyên liệu dùng được cho nhiều mục đích.
 
@@ -113,7 +116,7 @@ Scripts/
 - CombatUIController trên CombatPanel dùng chung CombatSystem, giữ Player runtime giữa trận, cập nhật TurnNumberText dạng 01, khóa input và dùng coroutine với PendingStep để tiếp tục khi bật lại panel. Khoảng nghỉ Player/Enemy 0,8 giây mỗi bên, trước kết quả 1 giây. Lưu dự báo trước Guard và action, reduction, trạng thái thủ trước ResolveEnemyTurn. Tách MP do đánh thường, Guard và Victory. Không ghi đè log kết liễu cùng frame. Test của Controller cho phép bắt đầu trận kế, reset Player hoặc in trạng thái.
 
 - CombatResultUI nằm trên CombatPanel, tự ẩn CombatResultPanel khi bắt đầu. Sau log cuối, hiển thị Victory/Defeat, Escape hiện ngay. AwaitContinue chặn trận mới đến khi OnContinueRequested. Bật lại panel chỉ khôi phục kết quả chưa xác nhận. Tiếp tục hiện chỉ đóng cửa sổ. ShowResult(combat) chưa truyền thưởng nên ẩn RewardPanel. Bước 12 cấp thưởng đúng một lần, tránh cấp lại khi UI mở lại. Khi đó cập nhật kỳ vọng của test Wallet sau Victory.
-- Systems có PlayerSession, giữ PlayerRuntime gồm BaseData, Stats và Wallet. Initialize nhiều lần giữ nguyên instance. CombatUIController dùng playerSession thay cho playerData, StartCombat chỉ nhận đúng CharacterStats của Session. Start Next Combat giữ Player và ví. Reset Player And Restart trong Editor ngắt liên kết rồi gọi ResetPlayerForTesting để tạo Player và ví mới. Không dùng reset test để hồi sinh trong gameplay.
+- Systems có PlayerSession, giữ PlayerRuntime gồm BaseData, Stats, Wallet, Inventory và Equipment. Initialize nhiều lần giữ nguyên instance. CombatUIController dùng playerSession thay cho playerData, StartCombat chỉ nhận đúng CharacterStats của Session. Start Next Combat giữ Player và ví. Reset Player And Restart trong Editor ngắt liên kết rồi gọi ResetPlayerForTesting để tạo Player mới với ví và túi trống. Không dùng reset test để hồi sinh trong gameplay.
 - Wallet là class C# thuần, Silver và Orb mặc định 0. CanAfford, TryAdd và TrySpend kiểm tra cả hai số dư trước khi cập nhật, từ chối số âm và tràn int. OnBalanceChanged(silver, orb) phát một lần khi số dư thay đổi. Giao dịch 0/0 thành công và không phát event. Shop và crafting còn phải kiểm tra vật phẩm, sức chứa và nguyên liệu.
 - GiangHoKy.Items dùng ItemDataSO abstract, Type do lớp con override. Giữ giá trị enum đã lưu trong ItemTypes.cs (ItemType, ItemRarity, EquipmentSlot, ConsumableType). ID duy nhất, chữ thường tiếng Anh và gạch dưới, độc lập tên hiển thị. Asset chỉ lưu cấu hình. Số lượng, ID riêng và cấp cường hóa từng món thuộc runtime. MaxStack mặc định 99, trang bị override thành 1. CanBuy và CanSell độc lập. Icon có thể dùng placeholder.
 
@@ -150,9 +153,17 @@ MainCanvas/CombatPanel
 - CombatLogUI dùng TMP Rich Text, giữ thông báo gần nhất. Controller chủ động gọi ShowCombatStart, ShowPlayerAction, ShowEnemyAction, ShowActionError, ShowVictory/Defeat/Escape. Không suy ra nguyên nhân từ HP event. Chừa thời gian đọc giữa các thông báo.
 - Prefab root có Button, Image viền, Layout Element. Color Tint nhắm ButtonBackground. Giữ override text, icon, màu từng instance. On Click trong prefab trống. ItemButton đang vô hiệu hóa chờ Inventory. Hover/Pressed/Disabled hoạt động, 4 nút hành động đã điều khiển combat qua callback C#.
 
+### Inventory UI sau 11I
+
+- Trong GamePlay.unity đã lưu, MainCanvas/InventoryPanel là con cuối, cùng cấp CombatPanel. Cả hai Active, InventoryOverlay chặn click phía sau, DebugTools tắt. CombatUIController tự bắt đầu trận với Huyết Lang. Người dùng dự kiến tắt InventoryPanel trong Edit Mode và lưu trước Step 12 để mở thẳng Combat. Kiểm tra lại trạng thái thực tế. Không tự sửa scene.
+- InventoryUIController trên InventoryPanel có 9/9 reference đúng. Open/Close bật tắt GameObject, OnEnable bind PlayerSession, OnDisable unbind. Chưa có nút mở từ thế giới. Khi test có thể bật lại panel trong Hierarchy. Đóng InventoryPanel trước khi dùng Reset Player And Restart trong Editor vì reset tạo PlayerRuntime mới.
+- InventoryWindow gồm CharacterPanel (InventoryCharacterUI, 13 reference), BagPanel/InventoryGrid (30 con trực tiếp theo sibling, Grid 6×5), ItemDetailPanel (ItemDetailUI, 14 reference, EmptyState bật và DetailContent tắt), FooterPanel (SilverText, OrbText, FeedbackText), CloseButton. 33 instance dùng InventorySlot.prefab gồm 30 ô túi và 3 ô đang mặc. Script UI nằm trong GiangHoKy.UI.Inventory. Lưu ý tên namespace Inventory có thể trùng tên class GiangHoKy.Items.Inventory.
+- InventorySlotUI.Bind/BindEquipment, Clear, SetSelected, OnClicked. Icon hiện dùng UI_WhiteSquare, tô màu phẩm chất và chữ viết tắt. InventoryCharacterUI nghe HP/MP và OnEquipmentChanged, cảnh giới tạm Phàm Nhân. ItemDetailUI.Show(slot, isEquipped, canAct, hint), SetActionState và OnActionRequested. Controller nghe OnInventoryChanged để dồn ô, bỏ chọn, xóa chi tiết và cập nhật sức chứa, nghe OnBalanceChanged để cập nhật tiền. Mặc/tháo/đổi thật đã hoạt động. Đan dược đang khóa trong controller, Phá Cảnh Đan chỉ dành cho đột phá.
+- Context Menu InventoryUIController trong Play Mode dùng PlayerSession thật của phiên đó. 01 thêm 6 ô mẫu vào túi và trang bị trống, 02 thêm 500 Ngân lượng và 25 Orb, 03 lấp túi bằng Linh Hoa, 04 bỏ một stack 99, 05 refresh. Hữu ích để test thưởng khi đầy. Không trộn với nhân vật thử riêng của InventoryCharacterUI.
+
 ## 6. Kết quả đã được người dùng xác nhận
 
-Đây là kết quả người dùng chạy trong Unity từ phiên trước. Phiên viết handoff chỉ kiểm tra tĩnh, không chạy lại Editor.
+Kết quả dưới đây do người dùng chạy trong Unity và xác nhận. Khi bàn giao chỉ kiểm tra tĩnh trên repo local.
 
 | Mốc | Kết quả |
 |---|---|
@@ -180,9 +191,16 @@ MainCanvas/CombatPanel
 | 10E | ItemDataTester phát hiện Bố Y thiếu DEF. Sửa từ 0 lên 3, PASS 260/260 hai lần. |
 | 11A–11B | Chốt thiết kế, InventorySlot và InventoryResult compile, ItemDataTester vẫn đạt 260/260. |
 | 11C–11D | Inventory compile, InventoryTester PASS 60/60 trước 11E. |
-| 11E | Đã có code local. Chưa xác nhận compile, Inventory 60/60 sau sửa và Equipment System 40/40. |
+| 11E | Compile PASS, Inventory hồi quy 60/60, Equipment System 40/40. |
+| 11F–11G | Tích hợp PlayerRuntime PASS. InventoryEquipmentIntegrationTester 25/25 hai lần. |
+| 11H.1–3 | Cửa sổ, lưới, chỉ số, ba ô trang bị và panel chi tiết PASS. |
+| 11H.4–6 | InventorySlotUI, InventoryCharacterUI, ItemDetailUI PASS, gồm click và hiển thị 16 vật phẩm. |
+| 11H.7 | Controller PASS, chọn đồ, mặc, tháo, hoán đổi, ví, túi đầy và đóng/mở. |
+| 11I | Người dùng xác nhận PASS toàn bộ nghiệm thu, gồm Combat thật, clamp HP/MP, đổi liên tục, túi đầy, dồn ô, chuyển trận, vòng đời và UI 1920×1080, 1280×720. |
 
 ### Lỗi từng gặp và cách xử lý
+
+- 11H.1 từng bị màn hình đen khi WindowBackground là con cuối phủ kín InventoryPanel. Đã sửa thành con đầu InventoryWindow, Stretch bốn cạnh 3 px. Test click cần bấm nút thật trong Game View sau khi bật listener bằng Context Menu. Đã PASS.
 
 - EnemyBehaviorTester chỉ PASS 7/14 khi gán Thạch Yêu thay Huyết Lang. Gán đúng asset thì PASS 14/14. Test phụ thuộc cấu hình hiện tại. Khi đổi balance cần xem lại dữ liệu test.
 - Duplicate enemy rồi đổi tên file vẫn hiện Huyết Lang. Sửa Character Name trong asset Thạch Yêu.
@@ -201,13 +219,13 @@ MainCanvas/CombatPanel
 - Thứ tự đã thống nhất sau 10C gồm 10D Equipment Instance → 10E kiểm thử dữ liệu → 11 Inventory và Equipment → 12 thưởng và dùng vật phẩm trong combat → 13 map, cổng, NPC, hội thoại → 14 khám phá, quái và rương → 15 giao dịch → 16 luyện đan và buff → 17 đột phá, cường hóa → 18 sự kiện → 19 Elite, Boss và cân bằng → 20 Tutorial, Main Menu, Ending → 21 Save/Load → 22 hoàn thiện UI, asset, hiệu ứng 9H → 23 QA, build và tài liệu. Mục tiêu cuối Day 6 chơi được từ Tutorial đến Boss, Day 7 ưu tiên hoàn thiện và bàn giao.
 - Giữ mục tiêu chơi xuyên suốt Tutorial → chuẩn bị → farm → tăng sức mạnh → Elite → Boss → kết thúc, có thể lưu/khôi phục và chạy build Windows. Chừa thời gian QA, kiểm tra giao dịch không mất/nhân đôi tài nguyên, UI 1920×1080 và 1280×720, hướng dẫn và bàn giao. Không đề xuất làm lại phần đã đạt.
 
-### 11A–11E · Các quyết định đã chốt
+### 11A–11I · Đã triển khai và nghiệm thu
 
 - Hành trang 30 ô, lưới 6×5, danh sách tự dồn, click chọn, chưa kéo thả. Chỉ số, ba vị trí trang bị và túi chung một cửa sổ. Material và Consumable tối đa 99 mỗi stack, lấp stack cũ trước, chia nhiều ô, tiêu hao từ cuối. Không đủ chỗ hoặc số lượng thì giữ nguyên toàn bộ. Mốc 12 giữ thưởng chưa nhận để xử lý sau, không cấp trùng.
 - EquipmentInstance là C# thuần, dùng chung EquipmentDataSO, ID riêng GUID dạng N chữ thường, TryCreate +0, TryRestore giữ ID và cấp, TryEnhance tối đa +5. Mỗi món chiếm một ô khi trong túi. Trang bị đang mặc ở vị trí riêng. Không mất ID hoặc cấp khi tháo, không trùng ID giữa túi và đồ đang mặc.
-- Inventory.Slots chỉ đọc, InventoryResult báo lỗi, OnInventoryChanged phát một lần khi thành công. 11E Inventory tạo EquipmentSystem qua property Equipment. TryEquip(instanceId) và TryUnequip(slot) dùng Inventory.TryExchangeEquipment. Khi túi đầy vẫn đổi trực tiếp tại ô cũ, tháo riêng bị từ chối. Cập nhật xong cả hai bên mới phát OnEquipmentChanged rồi OnInventoryChanged. Đây là thiết kế cần xác minh bằng test.
-- 11F mới nối Inventory và Equipment vào PlayerRuntime, dùng cùng instance Stats với Combat, tránh tạo EquipmentSystem thứ hai hoặc cộng trùng chỉ số. Chưa chốt cách xử lý HP/MP hiện tại khi đổi MaxHP/MaxMP. Chưa tính bonus cường hóa hay chi phí bước 17.
-- Sau 11F là 11G test tích hợp, dự kiến nhắc commit 11E–11G khi đạt. 11H UI, 11I nghiệm thu rồi sang 12.
+- Inventory.Slots chỉ đọc, InventoryResult báo lỗi, OnInventoryChanged phát một lần khi thành công. 11E Inventory tạo EquipmentSystem qua property Equipment. TryEquip(instanceId) và TryUnequip(slot) dùng Inventory.TryExchangeEquipment. Khi túi đầy vẫn đổi trực tiếp tại ô cũ, tháo riêng bị từ chối. Cập nhật xong cả hai bên mới phát OnEquipmentChanged rồi OnInventoryChanged. Đã kiểm thử đạt.
+- PlayerRuntime tạo một Inventory 30 ô. Equipment trả về Inventory.Equipment. RecalculateStats cộng bonus ba món vào BaseData, áp dụng lên cùng instance Stats qua CharacterStats.ApplyStats. Giữ HP/MP hiện tại, chỉ clamp nếu vượt trần mới, tăng trần không hồi miễn phí, không hồi sinh. Khi trần thay đổi phát event tương ứng. Cấp +0 đến +5 đã được lưu và hiển thị, chưa cộng bonus cường hóa hoặc tính chi phí bước 17.
+- Step 11 đã hoàn thành. Tiếp theo là Step 12. Không coi việc chưa commit hoặc chưa lưu trạng thái đóng panel là lý do yêu cầu test lại 11I.
 
 ### Quyết định sản phẩm đã chốt, phần lớn chưa triển khai
 
@@ -219,11 +237,14 @@ MainCanvas/CombatPanel
 - Vũ khí, áo giáp, phụ kiện có phẩm chất Thường/Hiếm/Quý. Cường hóa từng món +0 đến +5, giữ cấp khi tháo. Đột phá đủ tài nguyên thành công 100%, hồi đầy HP/MP. Phàm Nhân → Luyện Khí → Trúc Cơ → Kim Đan → Nguyên Anh. Không thêm EXP. Giá, tỷ lệ rơi, chi phí, buff và chỉ số mới trong trao đổi là số liệu đề xuất để cân bằng.
 - Save/Load gần cuối. Chuẩn bị ID cấu hình ổn định và ID riêng cho từng trang bị, lưu cấp cường hóa và tham chiếu món đang mặc. Tách dữ liệu runtime khỏi asset, tính lại chỉ số tổng để tránh cộng trùng. Dự trù lưu ví, túi, HP/MP, cảnh giới, map, buff, tiến trình tutorial/Elite/Boss và tương tác trong chuyến. MVP 1 slot. JSON còn là đề xuất, nhiều slot để sau. Chưa chốt ghi đè, không tự xóa save.
 
-## 8. Bắt đầu phiên mới tại 11E
+## 8. Bắt đầu phiên mới tại Step 12 — Combat Rewards & Item Usage
 
-1. Đối chiếu tin nhắn mới nhất với mục 2, 3, 7 và 8. Dùng git --no-optional-locks status -sb -uall và git log -2 --oneline --decorate. Kiểm tra chọn lọc diff Inventory.cs cùng hai script mới ở mục 3. File chưa track không có trong git diff. Nếu thiếu, xác minh đúng workspace trước.
-2. Nếu chưa có xác nhận, hướng dẫn kiểm tra compile trong Unity Edit Mode. Mở Console, Clear. Trên thanh menu ngang phía trên Unity, chọn Giang Ho Ky → Testing → Run Inventory Tests (mong đợi 60/60), sau đó Run Equipment System Tests (mong đợi 40/40, Failed 0). Inventory đã sửa nên cần test hồi quy lần này. Không thêm GameObject, không kéo Inspector, không chạy lại 10E.
-3. Nếu lỗi, đối chiếu local và xử lý lỗi đầu tiên. Nếu người dùng đã báo cả hai PASS sau 11E, không yêu cầu chạy lại, kiểm tra file rồi tiếp tục thẳng 11F. Chưa commit riêng 11E. Không sửa project hoặc Git.
+1. Chạy `git --no-optional-locks status -sb -uall` và `git log -2 --oneline --decorate`. Nếu 11H.7–11I chưa commit, nhắc ngắn theo mục 2.4 rồi tiếp tục. Kiểm tra chọn lọc InventoryPanel Active trong scene. Không chỉnh repo, không lập lại kế hoạch.
+2. Bắt đầu **12A — phần thưởng chiến thắng**. Đọc chọn lọc EnemyDataSO, CombatSystem, CombatUIController, CombatResultUI, Wallet và Inventory theo nhu cầu. Trước khi đề xuất sửa file nào đọc toàn bộ bản local mới nhất của file đó. Không giả định số thưởng, tỷ lệ rơi hay cấu hình chưa chốt là dữ liệu thật.
+3. Hiện CombatResultUI.ShowResult(combat) chỉ hiển thị, RewardPanel ẩn khi không có thưởng. Controller có thể gọi lại ShowResult khi panel bật lại. OnContinueRequested chỉ xử lý tiếp tục. Chưa cấp Orb, Ngân lượng hoặc vật phẩm thật. Tách việc tạo/nhận thưởng khỏi render. Chỉ thưởng Victory, không thưởng Escape/Defeat. Tạo kết quả một lần mỗi trận, giữ thưởng chưa nhận khi thiếu chỗ, không quay lại kết quả ngẫu nhiên, không cấp trùng tiền hoặc đồ khi thử lại, click lặp hay mở lại UI. Kiểm tra cả stack, trang bị, giới hạn ví và khả năng nhận cả gói. Cập nhật kỳ vọng WalletIntegrationTester khi tích hợp thưởng thật.
+4. Phần dùng vật phẩm trong combat của Step 12 còn chưa làm. ItemButton đang khóa, PlayerActionType chưa có Item. Giữ giá trị enum cũ. CombatSystem quyết định lượt, UI chỉ chuyển yêu cầu. Kiểm tra điều kiện và số lượng trước khi tiêu hao, không mất lượt hay mất vật phẩm khi bị từ chối. Giữ đúng phạm vi buff và đột phá của bước 16–17.
+5. Đi thẳng vào một bước chức năng đủ code, Inspector và test theo mục 2. Không yêu cầu chạy lại phần đã PASS. Ưu tiên phản hồi ngắn gọn.
+
 
 ### Tham chiếu cấu hình nguyên liệu đã hoàn thành
 Đã đọc file local. Cả 5 asset đều tham chiếu đúng GUID của MaterialDataSO, có ID khác nhau, maxStack 99, đều cho bán. Giá theo Ngân lượng là cấu hình hiện tại, có thể cân bằng sau.
