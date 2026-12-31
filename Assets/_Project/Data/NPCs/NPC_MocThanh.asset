@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4c50ce28af25034d92fe38bfaf6fccc, type: 3}
+  m_Name: NPC_MocThanh
+  m_EditorClassIdentifier: Assembly-CSharp::GiangHoKy.World.NPCDataSO
+  npcId: npc_moc_thanh
+  npcName: "M\u1ED9c Thanh"
+  title: "Qu\u1EA3n S\u1EF1 N\u1ED9i C\xE1c"
+  description: "Ng\u01B0\u1EDDi ph\u1EE5 tr\xE1ch qu\u1EA3n l\xFD h\xE0nh trang v\xE0 trang b\u1ECB c\u1EE7a c\xE1c \u0111\u1EC7 t\u1EED C\u1EEDu Thi\xEAn C\xE1c, lu\xF4n c\u1EA9n th\u1EADn trong t\u1EEBng vi\u1EC7c l\u1EDBn nh\u1ECF."
+  map: {fileID: 11400000, guid: e9fb4fbe9bd3ef04c8f3a4ad119a94d0, type: 2}
+  characterSprite: {fileID: 0}
+  portrait: {fileID: 0}
+  service: 2
+  dialogueLines:
+  - "Tr\u01B0\u1EDBc khi b\u01B0\u1EDBc ch\xE2n ra kh\u1ECFi s\u01A1n m\xF4n, ng\u01B0\u01A1i \u0111\xE3 ki\u1EC3m tra h\xE0nh trang c\u1EE7a m\xECnh ch\u01B0a?"
+  - "M\u1ED9t thanh ki\u1EBFm t\u1ED1t hay m\u1ED9t b\u1ED9 gi\xE1p v\u1EEFng ch\u1EAFc \u0111\xF4i khi c\xF3 th\u1EC3 quy\u1EBFt \u0111\u1ECBnh sinh t\u1EED gi\u1EEFa tr\u1EADn chi\u1EBFn."
+  - "H\xE3y xem l\u1EA1i v\u1EADt ph\u1EA9m v\xE0 trang b\u1ECB c\u1EE7a ng\u01B0\u01A1i tr\u01B0\u1EDBc khi l\xEAn \u0111\u01B0\u1EDDng."
