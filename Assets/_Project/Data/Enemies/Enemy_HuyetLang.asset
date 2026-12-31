@@ -28,4 +28,18 @@ MonoBehaviour:
   - actionType: 1
     damageMultiplier: 2
     damageReduction: 0
+  silverReward: 30
   orbReward: 15
+  lootTable:
+  - item: {fileID: 11400000, guid: fdb253282aaabd043a3178ab50d50ef1, type: 2}
+    dropChance: 100
+    minQuantity: 1
+    maxQuantity: 3
+  - item: {fileID: 11400000, guid: e86553d173cf35e41ab71ab8c8b6a4a4, type: 2}
+    dropChance: 20
+    minQuantity: 1
+    maxQuantity: 1
+  - item: {fileID: 11400000, guid: 25560ad49dc36824698f747e0a414e05, type: 2}
+    dropChance: 10
+    minQuantity: 1
+    maxQuantity: 1

@@ -8,52 +8,22 @@ namespace GiangHoKy.Items
     // Quản lý hành trang và vật phẩm của người chơi.
     public sealed class Inventory
     {
-        // ==============================
-        // CONSTANTS
-        // ==============================
-
         public const int DefaultCapacity = 30;
-
-        // ==============================
-        // INTERNAL DATA
-        // ==============================
 
         private readonly List<InventorySlot> slots;
 
-        // ==============================
-        // PUBLIC PROPERTIES
-        // ==============================
-
-        // Tổng số ô hành trang.
         public int Capacity { get; }
-
-        // Số ô đang sử dụng.
         public int UsedSlots => slots.Count;
-
-        // Số ô còn trống.
         public int FreeSlots => Capacity - UsedSlots;
-
-        // Kiểm tra đã sử dụng hết số ô.
         public bool IsFull => UsedSlots >= Capacity;
 
-        // Danh sách chỉ đọc dành cho các hệ thống khác.
         public IReadOnlyList<InventorySlot> Slots { get; }
 
-        // [NEW] Hệ thống trang bị gắn với hành trang.
         public EquipmentSystem Equipment { get; }
 
-        // ==============================
-        // EVENTS
-        // ==============================
-
-        // Thông báo sau khi hành trang thay đổi thành công.
         public event Action OnInventoryChanged;
 
-        // ==============================
-        // CONSTRUCTOR
-        // ==============================
-
-        // [MODIFIED] Khởi tạo hành trang và hệ thống trang bị.
+        // Khởi tạo hành trang và hệ thống trang bị.
         public Inventory(int capacity = DefaultCapacity)
         {
             if (capacity <= 0)
@@ -65,18 +35,10 @@ namespace GiangHoKy.Items
             }
 
             Capacity = capacity;
-
             slots = new List<InventorySlot>();
-
             Slots = slots.AsReadOnly();
-
-            // [NEW]
             Equipment = new EquipmentSystem(this);
         }
-
-        // ==============================
-        // ITEM QUERIES
-        // ==============================
 
         // Tổng số lượng vật phẩm theo ItemId.
         public int GetQuantity(string itemId)
@@ -109,44 +71,28 @@ namespace GiangHoKy.Items
             return total;
         }
 
-        // Kiểm tra có đủ số lượng vật phẩm yêu cầu.
-        public bool HasItem(
-            string itemId,
-            int quantity = 1)
+        // Kiểm tra số lượng vật phẩm.
+        public bool HasItem(string itemId, int quantity = 1)
         {
-            if (quantity <= 0)
-            {
-                return false;
-            }
-
-            return GetQuantity(itemId) >= quantity;
+            return quantity > 0 &&
+                   GetQuantity(itemId) >= quantity;
         }
 
-        // Kiểm tra một trang bị cụ thể có trong hành trang.
+        // Kiểm tra trang bị trong hành trang.
         public bool ContainsEquipment(string instanceId)
         {
             return FindEquipmentIndex(instanceId) >= 0;
         }
 
-        // [NEW] Lấy trang bị trong túi mà không xóa.
-        public EquipmentInstance GetEquipment(
-            string instanceId)
+        // Lấy trang bị theo InstanceId.
+        public EquipmentInstance GetEquipment(string instanceId)
         {
             int index = FindEquipmentIndex(instanceId);
 
-            if (index < 0)
-            {
-                return null;
-            }
-
-            return slots[index].Equipment;
+            return index < 0 ? null : slots[index].Equipment;
         }
 
-        // ==============================
-        // CHECK ITEM CAPACITY
-        // ==============================
-
-        // Kiểm tra khả năng nhận toàn bộ số lượng vật phẩm.
+        // Kiểm tra khả năng nhận toàn bộ vật phẩm.
         public InventoryResult CanAddItem(
             ItemDataSO data,
             int quantity)
@@ -170,7 +116,6 @@ namespace GiangHoKy.Items
             long availableSpace =
                 (long)FreeSlots * data.MaxStack;
 
-            // Tính thêm chỗ trống trong các stack hiện có.
             foreach (InventorySlot slot in slots)
             {
                 if (slot.CanStackWith(data))
@@ -187,17 +132,12 @@ namespace GiangHoKy.Items
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // ADD ITEM
-        // ==============================
-
-        // Thêm nguyên liệu hoặc đan dược vào hành trang.
+        // Thêm nguyên liệu hoặc đan dược.
         public InventoryResult TryAddItem(
             ItemDataSO data,
             int quantity)
         {
-            InventoryResult result =
-                CanAddItem(data, quantity);
+            InventoryResult result = CanAddItem(data, quantity);
 
             if (result != InventoryResult.Success)
             {
@@ -206,19 +146,15 @@ namespace GiangHoKy.Items
 
             int remaining = quantity;
 
-            // Chuẩn bị trạng thái mới trước khi cập nhật.
             List<InventorySlot> updatedSlots =
                 new List<InventorySlot>(slots);
 
-            // Ưu tiên lấp đầy các stack hiện có.
-            for (int i = 0;
-                 i < slots.Count && remaining > 0;
-                 i++)
+            // Ưu tiên lấp đầy stack hiện có.
+            for (int i = 0; i < slots.Count && remaining > 0; i++)
             {
                 InventorySlot slot = slots[i];
 
-                if (!slot.CanStackWith(data) ||
-                    slot.IsFull)
+                if (!slot.CanStackWith(data) || slot.IsFull)
                 {
                     continue;
                 }
@@ -239,9 +175,7 @@ namespace GiangHoKy.Items
                     return result;
                 }
 
-                result = updatedSlot.TryAddQuantity(
-                    amountToAdd
-                );
+                result = updatedSlot.TryAddQuantity(amountToAdd);
 
                 if (result != InventoryResult.Success)
                 {
@@ -249,11 +183,10 @@ namespace GiangHoKy.Items
                 }
 
                 updatedSlots[i] = updatedSlot;
-
                 remaining -= amountToAdd;
             }
 
-            // Tạo các ô mới cho số lượng còn lại.
+            // Tạo stack mới cho số lượng còn lại.
             while (remaining > 0)
             {
                 if (updatedSlots.Count >= Capacity)
@@ -278,7 +211,6 @@ namespace GiangHoKy.Items
                 }
 
                 updatedSlots.Add(newSlot);
-
                 remaining -= stackQuantity;
             }
 
@@ -287,11 +219,7 @@ namespace GiangHoKy.Items
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // REMOVE ITEM
-        // ==============================
-
-        // Tiêu hao nguyên liệu hoặc đan dược theo ItemId.
+        // Tiêu hao vật phẩm từ stack cuối.
         public InventoryResult TryRemoveItem(
             string itemId,
             int quantity)
@@ -308,7 +236,6 @@ namespace GiangHoKy.Items
 
             int availableQuantity = 0;
 
-            // Kiểm tra toàn bộ số lượng trước khi tiêu hao.
             foreach (InventorySlot slot in slots)
             {
                 if (!string.Equals(
@@ -324,11 +251,9 @@ namespace GiangHoKy.Items
                     return InventoryResult.InvalidItemType;
                 }
 
-                if (slot.Quantity >=
-                    quantity - availableQuantity)
+                if (slot.Quantity >= quantity - availableQuantity)
                 {
                     availableQuantity = quantity;
-
                     break;
                 }
 
@@ -350,7 +275,6 @@ namespace GiangHoKy.Items
 
             int remaining = quantity;
 
-            // Ưu tiên tiêu hao các stack phía cuối.
             for (int i = slots.Count - 1;
                  i >= 0 && remaining > 0;
                  i--)
@@ -370,17 +294,13 @@ namespace GiangHoKy.Items
                     return InventoryResult.InvalidItemType;
                 }
 
-                // Xóa cả ô nếu tiêu hao toàn bộ stack.
                 if (remaining >= slot.Quantity)
                 {
                     remaining -= slot.Quantity;
-
                     updatedSlots.RemoveAt(i);
-
                     continue;
                 }
 
-                // Tạo bản sao cho ô cần giảm một phần.
                 InventoryResult result =
                     InventorySlot.TryCreateItem(
                         slot.Data,
@@ -393,9 +313,7 @@ namespace GiangHoKy.Items
                     return result;
                 }
 
-                result = updatedSlot.TryRemoveQuantity(
-                    remaining
-                );
+                result = updatedSlot.TryRemoveQuantity(remaining);
 
                 if (result != InventoryResult.Success)
                 {
@@ -403,7 +321,6 @@ namespace GiangHoKy.Items
                 }
 
                 updatedSlots[i] = updatedSlot;
-
                 remaining = 0;
             }
 
@@ -417,11 +334,7 @@ namespace GiangHoKy.Items
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // CHECK EQUIPMENT CAPACITY
-        // ==============================
-
-        // [MODIFIED] Kiểm tra trang bị trong túi và đang mặc.
+        // Kiểm tra trang bị trong túi và đang mặc.
         public InventoryResult CanAddEquipment(
             EquipmentInstance equipment)
         {
@@ -437,7 +350,6 @@ namespace GiangHoKy.Items
                 return InventoryResult.InvalidItemType;
             }
 
-            // [MODIFIED] Ngăn trùng ID ở cả hai vị trí.
             if (ContainsEquipment(equipment.InstanceId) ||
                 Equipment.IsEquipped(equipment.InstanceId))
             {
@@ -452,16 +364,11 @@ namespace GiangHoKy.Items
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // ADD EQUIPMENT
-        // ==============================
-
-        // Thêm một trang bị độc lập vào hành trang.
+        // Thêm trang bị độc lập.
         public InventoryResult TryAddEquipment(
             EquipmentInstance equipment)
         {
-            InventoryResult result =
-                CanAddEquipment(equipment);
+            InventoryResult result = CanAddEquipment(equipment);
 
             if (result != InventoryResult.Success)
             {
@@ -479,17 +386,12 @@ namespace GiangHoKy.Items
             }
 
             slots.Add(slot);
-
             NotifyInventoryChanged();
 
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // REMOVE EQUIPMENT
-        // ==============================
-
-        // Lấy đúng trang bị theo InstanceId.
+        // Lấy trang bị ra khỏi hành trang.
         public InventoryResult TryRemoveEquipment(
             string instanceId,
             out EquipmentInstance equipment)
@@ -509,7 +411,6 @@ namespace GiangHoKy.Items
             }
 
             equipment = slots[index].Equipment;
-
             slots.RemoveAt(index);
 
             NotifyInventoryChanged();
@@ -517,12 +418,7 @@ namespace GiangHoKy.Items
             return InventoryResult.Success;
         }
 
-        // ==============================
-        // [NEW] EQUIPMENT EXCHANGE
-        // ==============================
-
         // Chuyển trang bị giữa hành trang và vị trí đang mặc.
-        // Chưa phát event cho tới khi EquipmentSystem hoàn tất.
         internal InventoryResult TryExchangeEquipment(
             EquipmentInstance incoming,
             EquipmentInstance outgoing)
@@ -583,8 +479,7 @@ namespace GiangHoKy.Items
                 }
 
                 if (incoming != null &&
-                    incoming.EquipmentSlot !=
-                    outgoing.EquipmentSlot)
+                    incoming.EquipmentSlot != outgoing.EquipmentSlot)
                 {
                     return InventoryResult.InvalidItemType;
                 }
@@ -601,37 +496,92 @@ namespace GiangHoKy.Items
                 }
             }
 
-            // Tất cả điều kiện đã hợp lệ.
             if (incoming != null && outgoing != null)
             {
-                // Hoán đổi trực tiếp tại ô hiện có.
                 slots[incomingIndex] = outgoingSlot;
             }
             else if (incoming != null)
             {
-                // Mặc vào vị trí trống.
                 slots.RemoveAt(incomingIndex);
             }
             else
             {
-                // Tháo trang bị về hành trang.
                 slots.Add(outgoingSlot);
             }
 
             return InventoryResult.Success;
         }
 
-        // [NEW] Thông báo sau khi giao dịch hoàn tất.
         internal void NotifyEquipmentExchange()
         {
             NotifyInventoryChanged();
         }
 
-        // ==============================
-        // INTERNAL HELPERS
-        // ==============================
+        // [NEW] Chuẩn bị toàn bộ phần thưởng trên hành trang tạm.
+        internal InventoryResult TryPrepareReward(
+            IReadOnlyList<(ItemDataSO Data, int Quantity)> items,
+            IReadOnlyList<EquipmentInstance> equipment,
+            out Action applyChanges)
+        {
+            applyChanges = null;
 
-        // Tìm vị trí trang bị trong danh sách.
+            if (items == null || equipment == null)
+            {
+                return InventoryResult.InvalidItem;
+            }
+
+            Inventory temporary = new Inventory(Capacity);
+
+            // TryAddItem tạo bản sao trước khi thay đổi stack.
+            temporary.slots.AddRange(slots);
+
+            foreach (var item in items)
+            {
+                InventoryResult result =
+                    temporary.TryAddItem(item.Data, item.Quantity);
+
+                if (result != InventoryResult.Success)
+                {
+                    return result;
+                }
+            }
+
+            foreach (EquipmentInstance instance in equipment)
+            {
+                // Hành trang tạm không chứa đồ đang mặc.
+                if (instance != null &&
+                    Equipment.IsEquipped(instance.InstanceId))
+                {
+                    return InventoryResult.DuplicateEquipment;
+                }
+
+                InventoryResult result =
+                    temporary.TryAddEquipment(instance);
+
+                if (result != InventoryResult.Success)
+                {
+                    return result;
+                }
+            }
+
+            // Chỉ áp dụng sau khi toàn bộ gói hợp lệ.
+            // Chưa phát event để chờ cập nhật Wallet.
+            applyChanges = () =>
+            {
+                slots.Clear();
+                slots.AddRange(temporary.slots);
+            };
+
+            return InventoryResult.Success;
+        }
+
+        // [NEW] Thông báo sau khi nhận thưởng hoàn tất.
+        internal void NotifyRewardReceived()
+        {
+            NotifyInventoryChanged();
+        }
+
+        // Tìm vị trí trang bị theo InstanceId.
         private int FindEquipmentIndex(string instanceId)
         {
             if (string.IsNullOrWhiteSpace(instanceId))
@@ -660,18 +610,15 @@ namespace GiangHoKy.Items
             return -1;
         }
 
-        // Áp dụng dữ liệu khi toàn bộ thao tác đã hợp lệ.
         private void ApplySlotChanges(
             List<InventorySlot> updatedSlots)
         {
             slots.Clear();
-
             slots.AddRange(updatedSlots);
 
             NotifyInventoryChanged();
         }
 
-        // Phát sự kiện sau khi hoàn tất thay đổi.
         private void NotifyInventoryChanged()
         {
             OnInventoryChanged?.Invoke();

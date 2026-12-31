@@ -1,4 +1,4 @@
-﻿// [NEW] WalletIntegrationTester.cs
+﻿// [MODIFIED] WalletIntegrationTester.cs
 
 using GiangHoKy.Character;
 using UnityEngine;
@@ -9,34 +9,17 @@ namespace GiangHoKy.Testing
     {
 #if UNITY_EDITOR
 
-        // ==============================
-        // REFERENCES
-        // ==============================
-
         [Header("Dữ liệu người chơi")]
-
-        [SerializeField]
-        private PlayerSession playerSession;
-
-        // ==============================
-        // SNAPSHOT DATA
-        // ==============================
+        [SerializeField] private PlayerSession playerSession;
 
         private PlayerRuntime savedPlayer;
-
         private Wallet savedWallet;
 
         private int savedSilver;
-
         private int savedOrb;
 
         private bool hasSnapshot;
 
-        // ==============================
-        // VALIDATION
-        // ==============================
-
-        // Kiểm tra điều kiện chạy test.
         private bool CanRunTest()
         {
             if (!Application.isPlaying)
@@ -49,24 +32,13 @@ namespace GiangHoKy.Testing
                 return false;
             }
 
-            if (playerSession == null)
-            {
-                Debug.LogError(
-                    $"[{nameof(WalletIntegrationTester)}] " +
-                    "Chưa gán Player Session.",
-                    this
-                );
-
-                return false;
-            }
-
-            if (!playerSession.IsInitialized ||
+            if (playerSession == null ||
+                !playerSession.IsInitialized ||
                 playerSession.Player == null ||
                 playerSession.Player.Wallet == null)
             {
                 Debug.LogError(
-                    $"[{nameof(WalletIntegrationTester)}] " +
-                    "Player hoặc Wallet chưa được khởi tạo.",
+                    "[WalletIntegrationTester] PlayerSession hoặc Wallet chưa sẵn sàng.",
                     this
                 );
 
@@ -76,21 +48,12 @@ namespace GiangHoKy.Testing
             return true;
         }
 
-        // ==============================
-        // WALLET STATUS
-        // ==============================
-
-        // Hiển thị số dư thực tế của Player.
         [ContextMenu("Test/01 - Print Wallet Status")]
         private void TestPrintWalletStatus()
         {
-            if (!CanRunTest())
-            {
-                return;
-            }
+            if (!CanRunTest()) return;
 
             PlayerRuntime player = playerSession.Player;
-
             Wallet wallet = player.Wallet;
 
             Debug.Log(
@@ -98,43 +61,58 @@ namespace GiangHoKy.Testing
                 $"Character: {player.Stats.CharacterName}\n" +
                 $"Silver: {wallet.Silver}\n" +
                 $"Orb: {wallet.Orb}\n" +
-                $"HP: {player.Stats.CurrentHP}" +
-                $"/{player.Stats.MaxHP}\n" +
-                $"MP: {player.Stats.CurrentMP}" +
-                $"/{player.Stats.MaxMP}",
+                $"HP: {player.Stats.CurrentHP}/{player.Stats.MaxHP}\n" +
+                $"MP: {player.Stats.CurrentMP}/{player.Stats.MaxMP}",
                 this
             );
         }
 
-        // ==============================
-        // ADD CURRENCY
-        // ==============================
-
-        // Mô phỏng phần thưởng Huyết Lang.
-        [ContextMenu("Test/02 - Claim Wolf Reward")]
-        private void TestClaimWolfReward()
+        // [MODIFIED] Kiểm tra phần thưởng thật, không cộng tiền.
+        [ContextMenu("Test/02 - Validate Wolf Reward")]
+        private void TestValidateWolfReward()
         {
-            RunTransaction(
-                "Nhận thưởng Huyết Lang",
-                true,
-                30,
-                15
+            ValidateReward("Huyết Lang", 30, 15);
+        }
+
+        // [MODIFIED] Kiểm tra phần thưởng thật, không cộng tiền.
+        [ContextMenu("Test/03 - Validate Stone Demon Reward")]
+        private void TestValidateStoneDemonReward()
+        {
+            ValidateReward("Thạch Yêu", 50, 25);
+        }
+
+        // [NEW] So sánh chênh lệch với snapshot trước trận.
+        private void ValidateReward(
+            string enemyName,
+            int expectedSilver,
+            int expectedOrb)
+        {
+            if (!CanRunTest() || !HasSnapshot())
+            {
+                return;
+            }
+
+            PlayerRuntime player = playerSession.Player;
+            Wallet wallet = player.Wallet;
+
+            long silverDelta = (long)wallet.Silver - savedSilver;
+            long orbDelta = (long)wallet.Orb - savedOrb;
+
+            bool passed =
+                ReferenceEquals(savedPlayer, player) &&
+                ReferenceEquals(savedWallet, wallet) &&
+                silverDelta == expectedSilver &&
+                orbDelta == expectedOrb;
+
+            PrintResult(
+                passed,
+                $"[Combat Wallet Test] {enemyName}\n" +
+                $"Silver: {silverDelta} / {expectedSilver}\n" +
+                $"Orb: {orbDelta} / {expectedOrb}\n" +
+                $"Result: {(passed ? "PASS" : "FAIL")}"
             );
         }
 
-        // Mô phỏng phần thưởng Thạch Yêu.
-        [ContextMenu("Test/03 - Claim Stone Demon Reward")]
-        private void TestClaimStoneDemonReward()
-        {
-            RunTransaction(
-                "Nhận thưởng Thạch Yêu",
-                true,
-                50,
-                25
-            );
-        }
-
-        // Thêm tài nguyên phục vụ kiểm thử giao dịch.
         [ContextMenu("Test/04 - Add 100 Silver And 50 Orb")]
         private void TestAddResources()
         {
@@ -146,11 +124,6 @@ namespace GiangHoKy.Testing
             );
         }
 
-        // ==============================
-        // SPEND CURRENCY
-        // ==============================
-
-        // Mô phỏng mua Tiểu Hoàn Đan.
         [ContextMenu("Test/05 - Buy Small HP Potion")]
         private void TestBuyPotion()
         {
@@ -162,7 +135,6 @@ namespace GiangHoKy.Testing
             );
         }
 
-        // Mô phỏng thanh toán chi phí đột phá.
         [ContextMenu("Test/06 - Pay Breakthrough Cost")]
         private void TestPayBreakthrough()
         {
@@ -174,7 +146,6 @@ namespace GiangHoKy.Testing
             );
         }
 
-        // Mô phỏng thanh toán chi phí cường hóa.
         [ContextMenu("Test/07 - Pay Enhancement Cost")]
         private void TestPayEnhancement()
         {
@@ -186,44 +157,22 @@ namespace GiangHoKy.Testing
             );
         }
 
-        // ==============================
-        // TRANSACTION HELPER
-        // ==============================
-
-        // Thực hiện giao dịch với Wallet thật của Player.
         private void RunTransaction(
             string transactionName,
             bool isAdding,
             int silver,
             int orb)
         {
-            if (!CanRunTest())
-            {
-                return;
-            }
+            if (!CanRunTest()) return;
 
             Wallet wallet = playerSession.Player.Wallet;
 
             int previousSilver = wallet.Silver;
-
             int previousOrb = wallet.Orb;
 
-            bool success;
-
-            if (isAdding)
-            {
-                success = wallet.TryAdd(
-                    silver,
-                    orb
-                );
-            }
-            else
-            {
-                success = wallet.TrySpend(
-                    silver,
-                    orb
-                );
-            }
+            bool success = isAdding
+                ? wallet.TryAdd(silver, orb)
+                : wallet.TrySpend(silver, orb);
 
             string message =
                 $"[Wallet Transaction]\n" +
@@ -242,25 +191,15 @@ namespace GiangHoKy.Testing
             }
         }
 
-        // ==============================
-        // SNAPSHOT
-        // ==============================
-
-        // Ghi nhớ instance và số dư hiện tại.
         [ContextMenu("Test/08 - Capture Wallet Snapshot")]
         private void TestCaptureSnapshot()
         {
-            if (!CanRunTest())
-            {
-                return;
-            }
+            if (!CanRunTest()) return;
 
             savedPlayer = playerSession.Player;
-
             savedWallet = savedPlayer.Wallet;
 
             savedSilver = savedWallet.Silver;
-
             savedOrb = savedWallet.Orb;
 
             hasSnapshot = true;
@@ -273,208 +212,122 @@ namespace GiangHoKy.Testing
             );
         }
 
-        // Kiểm tra Player, Wallet và số dư có được bảo toàn.
         [ContextMenu("Test/09 - Validate Wallet Snapshot")]
         private void TestValidateSnapshot()
         {
-            if (!CanRunTest())
+            if (!CanRunTest() || !HasSnapshot())
             {
                 return;
             }
 
-            if (!hasSnapshot)
-            {
-                Debug.LogWarning(
-                    "Hãy chạy Capture Wallet Snapshot trước.",
-                    this
-                );
+            PlayerRuntime player = playerSession.Player;
+            Wallet wallet = player.Wallet;
 
-                return;
-            }
-
-            PlayerRuntime currentPlayer =
-                playerSession.Player;
-
-            Wallet currentWallet =
-                currentPlayer.Wallet;
-
-            bool samePlayer = ReferenceEquals(
-                savedPlayer,
-                currentPlayer
-            );
-
-            bool sameWallet = ReferenceEquals(
-                savedWallet,
-                currentWallet
-            );
-
-            bool sameSilver =
-                savedSilver == currentWallet.Silver;
-
-            bool sameOrb =
-                savedOrb == currentWallet.Orb;
+            bool samePlayer = ReferenceEquals(savedPlayer, player);
+            bool sameWallet = ReferenceEquals(savedWallet, wallet);
+            bool sameSilver = savedSilver == wallet.Silver;
+            bool sameOrb = savedOrb == wallet.Orb;
 
             bool passed =
-                samePlayer &&
-                sameWallet &&
-                sameSilver &&
-                sameOrb;
+                samePlayer && sameWallet &&
+                sameSilver && sameOrb;
 
-            string message =
+            PrintResult(
+                passed,
                 $"[Wallet Snapshot Validation]\n" +
                 $"Same Player: {samePlayer}\n" +
                 $"Same Wallet: {sameWallet}\n" +
                 $"Same Silver: {sameSilver}\n" +
                 $"Same Orb: {sameOrb}\n" +
-                $"Silver: {currentWallet.Silver}\n" +
-                $"Orb: {currentWallet.Orb}\n" +
-                $"Result: {(passed ? "PASS" : "FAIL")}";
-
-            PrintResult(passed, message);
+                $"Silver: {wallet.Silver}\n" +
+                $"Orb: {wallet.Orb}\n" +
+                $"Result: {(passed ? "PASS" : "FAIL")}"
+            );
         }
 
-        // ==============================
-        // SESSION INITIALIZATION
-        // ==============================
-
-        // Kiểm tra Initialize không tạo lại Wallet.
         [ContextMenu("Test/10 - Validate Session Initialize")]
         private void TestSessionInitialize()
         {
-            if (!CanRunTest())
-            {
-                return;
-            }
+            if (!CanRunTest()) return;
 
-            PlayerRuntime previousPlayer =
-                playerSession.Player;
-
-            Wallet previousWallet =
-                previousPlayer.Wallet;
+            PlayerRuntime previousPlayer = playerSession.Player;
+            Wallet previousWallet = previousPlayer.Wallet;
 
             int previousSilver = previousWallet.Silver;
-
             int previousOrb = previousWallet.Orb;
 
             bool success = playerSession.Initialize();
 
-            PlayerRuntime currentPlayer =
-                playerSession.Player;
-
-            Wallet currentWallet =
-                currentPlayer.Wallet;
-
-            bool samePlayer = ReferenceEquals(
-                previousPlayer,
-                currentPlayer
-            );
-
-            bool sameWallet = ReferenceEquals(
-                previousWallet,
-                currentWallet
-            );
-
-            bool sameSilver =
-                previousSilver == currentWallet.Silver;
-
-            bool sameOrb =
-                previousOrb == currentWallet.Orb;
+            PlayerRuntime player = playerSession.Player;
+            Wallet wallet = player.Wallet;
 
             bool passed =
                 success &&
-                samePlayer &&
-                sameWallet &&
-                sameSilver &&
-                sameOrb;
+                ReferenceEquals(previousPlayer, player) &&
+                ReferenceEquals(previousWallet, wallet) &&
+                previousSilver == wallet.Silver &&
+                previousOrb == wallet.Orb;
 
-            string message =
+            PrintResult(
+                passed,
                 $"[Wallet Initialize Test]\n" +
-                $"Same Player: {samePlayer}\n" +
-                $"Same Wallet: {sameWallet}\n" +
-                $"Same Silver: {sameSilver}\n" +
-                $"Same Orb: {sameOrb}\n" +
-                $"Result: {(passed ? "PASS" : "FAIL")}";
-
-            PrintResult(passed, message);
+                $"Silver: {wallet.Silver}\n" +
+                $"Orb: {wallet.Orb}\n" +
+                $"Result: {(passed ? "PASS" : "FAIL")}"
+            );
         }
 
-        // ==============================
-        // SESSION RESET
-        // ==============================
-
-        // Kiểm tra Wallet mới sau khi reset Player.
         [ContextMenu("Test/11 - Validate Wallet After Reset")]
         private void TestWalletAfterReset()
         {
-            if (!CanRunTest())
+            if (!CanRunTest() || !HasSnapshot())
             {
                 return;
             }
 
-            if (!hasSnapshot)
-            {
-                Debug.LogWarning(
-                    "Hãy lưu Snapshot trước khi reset Player.",
-                    this
-                );
+            PlayerRuntime player = playerSession.Player;
+            Wallet wallet = player.Wallet;
 
-                return;
-            }
-
-            PlayerRuntime currentPlayer =
-                playerSession.Player;
-
-            Wallet currentWallet =
-                currentPlayer.Wallet;
-
-            bool newPlayer = !ReferenceEquals(
-                savedPlayer,
-                currentPlayer
-            );
-
-            bool newWallet = !ReferenceEquals(
-                savedWallet,
-                currentWallet
-            );
-
-            bool zeroSilver =
-                currentWallet.Silver == 0;
-
-            bool zeroOrb =
-                currentWallet.Orb == 0;
+            bool newPlayer = !ReferenceEquals(savedPlayer, player);
+            bool newWallet = !ReferenceEquals(savedWallet, wallet);
 
             bool passed =
                 newPlayer &&
                 newWallet &&
-                zeroSilver &&
-                zeroOrb;
+                wallet.Silver == 0 &&
+                wallet.Orb == 0;
 
-            string message =
+            PrintResult(
+                passed,
                 $"[Wallet Reset Test]\n" +
                 $"New Player: {newPlayer}\n" +
                 $"New Wallet: {newWallet}\n" +
-                $"Silver: {currentWallet.Silver}\n" +
-                $"Orb: {currentWallet.Orb}\n" +
-                $"Result: {(passed ? "PASS" : "FAIL")}";
-
-            PrintResult(passed, message);
+                $"Silver: {wallet.Silver}\n" +
+                $"Orb: {wallet.Orb}\n" +
+                $"Result: {(passed ? "PASS" : "FAIL")}"
+            );
         }
 
-        // ==============================
-        // RESULT HELPER
-        // ==============================
+        private bool HasSnapshot()
+        {
+            if (hasSnapshot)
+            {
+                return true;
+            }
 
-        // Hiển thị kết quả kiểm thử.
-        private void PrintResult(
-            bool passed,
-            string message)
+            Debug.LogWarning(
+                "Hãy chạy Capture Wallet Snapshot trước.",
+                this
+            );
+
+            return false;
+        }
+
+        private void PrintResult(bool passed, string message)
         {
             if (passed)
             {
-                Debug.Log(
-                    $"<color=#83D69A>{message}</color>",
-                    this
-                );
+                Debug.Log($"<color=#83D69A>{message}</color>", this);
             }
             else
             {

@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿// [MODIFIED] EnemyDataSO.cs
+
+using UnityEngine;
 using GiangHoKy.Combat;
 
 namespace GiangHoKy.Character
@@ -18,17 +20,31 @@ namespace GiangHoKy.Character
 
         [Header("Phần thưởng")]
 
+        // [NEW] Ngân lượng cố định.
+        [SerializeField, Min(0)]
+        private int silverReward;
+
         [SerializeField, Min(0)]
         private int orbReward = 15;
 
-        // Số hành động trong chuỗi hành vi.
+        // [NEW] Danh sách vật phẩm có thể rơi.
+        [SerializeField]
+        private EnemyLootEntry[] lootTable =
+            new EnemyLootEntry[0];
+
         public int ActionCount =>
             actionPattern != null ? actionPattern.Length : 0;
 
-        // Số Orb nhận được khi chiến thắng.
+        // [NEW] Số Ngân lượng nhận được khi thắng.
+        public int SilverReward => Mathf.Max(0, silverReward);
+
         public int OrbReward => Mathf.Max(0, orbReward);
 
-        // Lấy hành động theo vị trí trong danh sách.
+        // [NEW] Số dòng trong bảng vật phẩm rơi.
+        public int LootCount =>
+            lootTable != null ? lootTable.Length : 0;
+
+        // Lấy hành động theo vị trí.
         public EnemyActionData GetAction(int index)
         {
             if (index < 0 || index >= ActionCount)
@@ -39,7 +55,39 @@ namespace GiangHoKy.Character
             return actionPattern[index];
         }
 
-        // Kiểm tra chuỗi hành động có hợp lệ hay không.
+        // [NEW] Lấy cấu hình vật phẩm rơi.
+        public EnemyLootEntry GetLoot(int index)
+        {
+            if (index < 0 || index >= LootCount)
+            {
+                return null;
+            }
+
+            return lootTable[index];
+        }
+
+        // [NEW] Kiểm tra toàn bộ cấu hình phần thưởng.
+        public bool HasValidRewards()
+        {
+            if (silverReward < 0 || orbReward < 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < LootCount; i++)
+            {
+                EnemyLootEntry entry = lootTable[i];
+
+                if (entry == null || !entry.IsValid())
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Kiểm tra chuỗi hành động.
         public bool HasValidPattern()
         {
             if (ActionCount == 0)
@@ -58,7 +106,6 @@ namespace GiangHoKy.Character
                     return false;
                 }
 
-                // Đòn tấn công phải có hệ số sát thương dương.
                 if (action.IsAttack)
                 {
                     if (action.DamageMultiplier <= 0f)
@@ -69,7 +116,6 @@ namespace GiangHoKy.Character
                     hasAttack = true;
                 }
 
-                // Sau tích lực phải là trọng kích.
                 if (action.ActionType == EnemyActionType.Charge)
                 {
                     int nextIndex = (i + 1) % ActionCount;
@@ -86,33 +132,43 @@ namespace GiangHoKy.Character
                 }
             }
 
-            // Enemy phải có ít nhất một đòn tấn công.
             return hasAttack;
         }
 
-        // Kiểm tra dữ liệu trực tiếp từ Inspector.
+        // [MODIFIED] Kiểm tra hành vi và phần thưởng.
         [ContextMenu("Validate Enemy Data")]
         private void ValidateEnemyData()
         {
-            if (HasValidPattern())
-            {
-                Debug.Log(
-                    $"[PASS] {CharacterName} | " +
-                    $"Actions: {ActionCount} | " +
-                    $"Orb Reward: {OrbReward}",
-                    this
-                );
-            }
-            else
+            if (!HasValidPattern())
             {
                 Debug.LogError(
                     $"[FAIL] {CharacterName}: " +
-                    "Action Pattern không hợp lệ. " +
-                    "Kiểm tra danh sách hành động, " +
-                    "hệ số sát thương và thứ tự Charge.",
+                    "Action Pattern không hợp lệ.",
                     this
                 );
+
+                return;
             }
+
+            if (!HasValidRewards())
+            {
+                Debug.LogError(
+                    $"[FAIL] {CharacterName}: " +
+                    "Cấu hình phần thưởng không hợp lệ.",
+                    this
+                );
+
+                return;
+            }
+
+            Debug.Log(
+                $"[PASS] {CharacterName} | " +
+                $"Actions: {ActionCount} | " +
+                $"Silver: {SilverReward} | " +
+                $"Orb: {OrbReward} | " +
+                $"Loot: {LootCount}",
+                this
+            );
         }
     }
 }
